@@ -34,7 +34,6 @@
         '--b-surface2:var(--tt-surface-2,rgba(255,255,255,.08))',
         '--b-field:var(--tt-bg,var(--jf-palette-background-default,rgba(0,0,0,.25)))',
         '--b-line:var(--tt-line,var(--jf-palette-divider,rgba(128,128,128,.3)))',
-        '--b-serif:var(--tt-serif,Georgia,"Times New Roman",serif)',
         '--b-danger:#e57373'
     ].join(';');
 
@@ -51,10 +50,10 @@
         // cabecera y pestanas
         S('.blogHeader', 'display:flex;flex-wrap:wrap;gap:1em 2em;align-items:flex-end;justify-content:space-between;margin-bottom:.6em;'),
         S('.blogHeaderText', 'min-width:0;'),
-        S('.blogTitle', 'margin:0;font-family:var(--b-serif);font-size:2.4em;font-weight:500;letter-spacing:-.01em;line-height:1.1;'),
+        S('.blogTitle', 'margin:0;font-size:2.4em;font-weight:500;letter-spacing:-.01em;line-height:1.1;'),
         S('.blogTitle a', 'color:inherit;'),
         S('.blogTitle a:hover', 'text-decoration:none;'),
-        S('.blogDescription', 'margin:.45em 0 0;color:var(--b-muted);font-family:var(--b-serif);font-style:italic;font-size:1.1em;'),
+        S('.blogDescription', 'margin:.45em 0 0;color:var(--b-muted);font-style:italic;font-size:1.1em;'),
         S('.blogTabs', 'display:flex;flex-wrap:wrap;gap:.2em 1.4em;margin:0 0 1.6em;border-bottom:1px solid var(--b-line);'),
         S('.blogTab', 'display:inline-flex;align-items:center;gap:.4em;min-height:44px;color:var(--b-muted);border-bottom:2px solid transparent;margin-bottom:-1px;'),
         S('.blogTab:hover', 'color:var(--b-ink);text-decoration:none;'),
@@ -83,7 +82,7 @@
         S('.blogPost', 'background:var(--b-surface);border:1px solid var(--b-line);border-radius:4px;padding:1.4em 1.6em;margin-bottom:1.4em;'),
         '@media (max-width:560px){' + R + ' .blogPost{padding:1.1em 1em;}}',
         S('.blogPostHead', 'display:flex;flex-wrap:wrap;align-items:center;gap:.3em .8em;margin-bottom:.5em;'),
-        S('.blogPostTitle', 'margin:0 0 .35em;font-family:var(--b-serif);font-size:1.7em;font-weight:500;line-height:1.2;overflow-wrap:anywhere;'),
+        S('.blogPostTitle', 'margin:0 0 .35em;font-size:1.7em;font-weight:500;line-height:1.2;overflow-wrap:anywhere;'),
         S('.blogPostTitle a', 'color:inherit;'),
         S('.blogPostTitle a:hover', 'color:var(--b-accent);text-decoration:none;'),
         S('.blogPostFull .blogPostTitle', 'font-size:2.2em;'),
@@ -95,7 +94,7 @@
         S('.blogReadMore', 'margin:.8em 0 0;'),
 
         // texto de la entrada
-        S('.blogProse', 'font-family:var(--b-serif);font-size:1.12em;line-height:1.75;overflow-wrap:anywhere;max-width:68ch;'),
+        S('.blogProse', 'font-size:1.12em;line-height:1.75;overflow-wrap:anywhere;max-width:68ch;'),
         S('.blogProse > :first-child', 'margin-top:0;'),
         S('.blogProse > :last-child', 'margin-bottom:0;'),
         S('.blogProse p', 'margin:0 0 1em;'),
@@ -132,7 +131,7 @@
         S('.blogPager', 'display:flex;flex-wrap:wrap;gap:1em;justify-content:space-between;margin:2em 0;'),
 
         // comentarios
-        S('.blogComments h3', 'margin:2em 0 .8em;font-family:var(--b-serif);font-size:1.35em;font-weight:500;'),
+        S('.blogComments h3', 'margin:2em 0 .8em;font-size:1.35em;font-weight:500;'),
         S('.blogComment', 'padding:.9em 0;border-bottom:1px solid var(--b-line);'),
         S('.blogCommentMeta', 'font-size:.85em;color:var(--b-muted);margin-bottom:.3em;'),
         S('.blogCommentMeta strong', 'color:var(--b-ink);'),
@@ -158,7 +157,7 @@
         S('.blogSaveState', 'font-size:.88em;color:var(--b-muted);min-width:9em;'),
         S('.blogSaveState[data-s="saving"]', 'color:var(--b-gold);'),
         S('.blogSaveState[data-s="error"]', 'color:var(--b-danger);'),
-        S('.blogTitleInput', 'display:block;width:100%;font-family:var(--b-serif);font-size:2.1em;font-weight:500;line-height:1.2;color:var(--b-ink);background:transparent;border:0;border-bottom:1px solid var(--b-line);border-radius:0;padding:.3em 0;margin-bottom:.8em;'),
+        S('.blogTitleInput', 'display:block;width:100%;font-size:2.1em;font-weight:500;line-height:1.2;color:var(--b-ink);background:transparent;border:0;border-bottom:1px solid var(--b-line);border-radius:0;padding:.3em 0;margin-bottom:.8em;'),
         S('.blogTitleInput:focus', 'outline:none;border-bottom-color:var(--b-gold);'),
         S('.blogTitleInput::placeholder,.blogBody::placeholder', 'color:var(--b-muted);opacity:.6;'),
         S('.blogCoverDrop', 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;min-height:110px;border:1px dashed var(--b-line);border-radius:4px;color:var(--b-muted);text-align:center;padding:1em;cursor:pointer;margin-bottom:1.2em;'),
@@ -172,7 +171,7 @@
         S('.blogToolbar .blogBtn[aria-pressed="true"]', 'background:var(--b-surface2);border-color:var(--b-gold);'),
         S('.blogToolbarSpacer', 'flex:1;'),
         S('.blogWrite', 'position:relative;'),
-        S('.blogBody', 'display:block;width:100%;min-height:22em;font-family:var(--b-serif);font-size:1.15em;line-height:1.75;color:var(--b-ink);background:var(--b-field);border:1px solid var(--b-line);border-radius:0 0 3px 3px;padding:1em 1.1em;resize:none;overflow:hidden;'),
+        S('.blogBody', 'display:block;width:100%;min-height:22em;font-size:1.15em;line-height:1.75;color:var(--b-ink);background:var(--b-field);border:1px solid var(--b-line);border-radius:0 0 3px 3px;padding:1em 1.1em;resize:none;overflow:hidden;'),
         S('.blogBody:focus', 'border-color:var(--b-gold);outline:none;'),
         S('.blogPreview', 'min-height:22em;border:1px solid var(--b-line);border-radius:0 0 3px 3px;padding:1em 1.1em;background:var(--b-field);'),
         S('.blogEditorMeta', 'display:flex;justify-content:space-between;gap:1em;margin-top:.4em;color:var(--b-muted);font-size:.85em;'),
@@ -185,7 +184,7 @@
         S('.blogHit img,.blogHit .blogHitNoImg', 'width:30px;height:45px;object-fit:cover;border-radius:2px;background:var(--b-surface);flex:none;'),
         S('.blogHitMeta', 'color:var(--b-muted);font-size:.85em;'),
         S('.blogEditorSection', 'margin-top:2.2em;padding-top:1.4em;border-top:1px solid var(--b-line);'),
-        S('.blogEditorSection h3', 'margin:0 0 .3em;font-family:var(--b-serif);font-size:1.25em;font-weight:500;'),
+        S('.blogEditorSection h3', 'margin:0 0 .3em;font-size:1.25em;font-weight:500;'),
         S('.blogShelfEdit', 'display:flex;flex-wrap:wrap;gap:1em;margin:1em 0;'),
         S('.blogShelfEdit:empty', 'display:none;'),
         S('.blogShelfCard', 'position:relative;width:112px;font-size:.82em;line-height:1.3;cursor:grab;'),
@@ -207,7 +206,7 @@
 
         // barra lateral
         S('.blogWidget', 'background:var(--b-surface);border:1px solid var(--b-line);border-radius:4px;padding:.9em 1.1em;margin-bottom:1.2em;'),
-        S('.blogWidget h3', 'margin:0 0 .6em;font-family:var(--b-serif);font-size:1.1em;font-weight:500;'),
+        S('.blogWidget h3', 'margin:0 0 .6em;font-size:1.1em;font-weight:500;'),
         S('.blogWidget ul', 'list-style:none;margin:0;padding:0;'),
         S('.blogWidget li', 'margin:.3em 0;overflow-wrap:anywhere;'),
         S('.blogSearch', 'display:flex;gap:.4em;'),
