@@ -24,10 +24,10 @@ if not os.path.exists(DOTNET):
 # nombre de carpeta -> datos del manifest. Version y changelog de ESTA tanda.
 PLUGINS = {
     'Blog': dict(
-        name='Blog', guid='1660e20b-ec3d-4424-91b0-4253e12de3c2', version='1.1.0.0', category='General', icon='blog-thumb.jpg',
+        name='Blog', guid='1660e20b-ec3d-4424-91b0-4253e12de3c2', version='1.1.1.0', category='General', icon='blog-thumb.jpg',
         description='Blog de cine compartido entre los usuarios del servidor, con borradores, entradas privadas, películas mencionadas con carátulas y una imagen por entrada.',
         overview='Pantalla propia en #/blog. Cada usuario tiene sus borradores y puede publicar en privado (solo el autor y el administrador); una entrada pública ya no vuelve a privada. Se mencionan películas con @ y salen sus carátulas al final, en el orden que elige el autor. Una imagen por entrada. Comentarios, etiquetas y archivo.',
-        changelog='Borradores por usuario con autoguardado, entradas privadas (visibles solo para el autor y el administrador, que las ve en una pestaña aparte), publicación pública irreversible, menciones con @ y carátulas ordenables al final de la entrada, una portada por entrada, editor rehecho, configuración con lista de usuarios más clara y botón Blog en el menú del panel.'),
+        changelog='El blog ya no fuerza una tipografía propia (serif): usa la fuente de Jellyfin y sigue la apariencia que se configure en el servidor.'),
     'Diary': dict(
         name='Diary', guid='5d0c2a41-7b3e-4f6d-9a18-2c4e6f8b0d13', version='1.0.1.0', category='General', icon='diary-icon.png',
         description='Diario de cine por usuario en #/diary: lo que has visto, con fecha y nota, y un resumen del año.',

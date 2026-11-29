@@ -317,6 +317,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.1.1.0",
+                "changelog": "El blog ya no fuerza una tipografía propia (serif): usa la fuente de Jellyfin y sigue la apariencia que se configure en el servidor.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/blog-v1.1.1.0/Blog_12.2.0.zip",
+                "checksum": "1ca83d5be9eac590c063974e6c671052",
+                "timestamp": "2026-11-29T01:07:09Z"
+            },
+            {
                 "version": "1.1.0.0",
                 "changelog": "Borradores por usuario con autoguardado, entradas privadas (visibles solo para el autor y el administrador, que las ve en una pestaña aparte), publicación pública irreversible, menciones con @ y carátulas ordenables al final de la entrada, una portada por entrada, editor rehecho, configuración con lista de usuarios más clara y botón Blog en el menú del panel.",
                 "targetAbi": "12.2.0.0",
