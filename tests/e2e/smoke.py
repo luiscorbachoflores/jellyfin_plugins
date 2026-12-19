@@ -408,7 +408,7 @@ def test_tv(inst, pw, shots, ctx):
 # --------------------------------------------------------------------------------------------- config pages
 def test_config_pages(inst, pw, shots, ctx):
     P = 'ConfigPages'
-    names = {'JellyAsk': 'JellyAsk', 'Reviews': 'Reviews'}
+    names = {'JellyAsk': 'JellyAsk', 'Reviews': 'Reviews', 'TelegramNotifications': 'Telegram%20Notifications'}
     for key, name in names.items():
         for prof in ('desktop', 'mobile'):
             s = browser.Session(pw, inst, prof, user=ADMIN, password=ADMIN_PW, shots=shots, tag='config-' + key).login()

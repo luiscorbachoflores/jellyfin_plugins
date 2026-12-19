@@ -37,7 +37,7 @@ y los resultados a `<shots>/results.json`.
 | JellyAsk | Auth (401 anónimo), límites, anti-flood, FAB (tamaño, nombre accesible, ocultación en `#/video`/`#/dashboard`), diálogo (rol, foco, trampa de tabulación, ESC, retorno de foco), recreación del nodo, errores de consola. |
 | Reviews | Auth y permisos (propio/ajeno/admin), validación (rango, longitud, GUID, elemento inexistente), anti-flood, 30 usuarios concurrentes, widget en película/serie/temporada/episodio y ausencia en inicio/biblioteca/búsqueda, navegación SPA A→B→A, restauración tras re-render, XSS, teclado. |
 | WeeklyPick | Aviso semanal una vez por usuario, diálogo accesible, `Seen`/`Reset`, “Ver ficha”. |
-| ConfigPages | Páginas del panel de JellyAsk y Reviews (render, sin scroll horizontal, sin errores). |
+| ConfigPages | Páginas del panel de JellyAsk, Reviews y Telegram Notifications (render, sin scroll horizontal, sin errores). |
 
 Cada sesión de navegador cuenta como fallo cualquier `console.error/warn`, excepción de página o respuesta HTTP >= 400
 inesperada.

@@ -51,6 +51,11 @@ PLUGINS = {
         name='Recomendación Semanal', guid='63a86ee3-680e-4577-8a85-a0594cd8548a', version='1.5.3.0', category='General', icon='weekly-pick-icon.png',
         description='Recomendación semanal.', overview='Recomendación semanal.',
         changelog='Entrada «Recomendación semanal» en el menú del panel de administración.'),
+    'TelegramNotifications': dict(
+        name='Telegram Notifications', guid='1ffe58a6-bd7d-4c45-a662-e00a1005a1b8', version='1.0.0.0', category='Notifications', icon='telegram-notifications-icon.png',
+        description='Avisos del servidor por Telegram: contenido nuevo, reproducción, usuarios, plugins y registro de actividad.',
+        overview='Cada usuario de Jellyfin puede tener su bot, su chat, los avisos que quiere recibir y sus propios textos. Junta los episodios añadidos a la vez, admite proxy HTTP e importa la configuración de Telegram Notifier.',
+        changelog='Primera versión.'),
 }
 
 root = os.getcwd()
