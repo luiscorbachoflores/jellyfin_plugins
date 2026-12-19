@@ -1,6 +1,6 @@
 # Plugins de Jellyfin
 
-Siete plugins pequeños que añaden cosas útiles a tu servidor Jellyfin: un diario de cine, un blog, reseñas, una lista de pendientes, avisos a los usuarios y algunos extras. Son independientes: instala solo los que quieras.
+Ocho plugins pequeños que añaden cosas útiles a tu servidor Jellyfin: un diario de cine, un blog, reseñas, una lista de pendientes, avisos a los usuarios, notificaciones por Telegram y algunos extras. Son independientes: instala solo los que quieras.
 
 No modifican ningún fichero de Jellyfin: se instalan como plugins normales desde el catálogo. Cuando sale una versión nueva de Jellyfin puede hacer falta actualizar el plugin; los de este repositorio se comprueban contra las versiones nuevas (12.3 y 12.4 ya compilan).
 
@@ -15,6 +15,7 @@ No modifican ningún fichero de Jellyfin: se instalan como plugins normales desd
 | **AdminMessages** | Avisos del administrador a los usuarios, con una campana. |
 | **Recomendación Semanal** | Un aviso una vez por semana con una recomendación. |
 | **JellyAsk** | Un botón «Pedir película» que deja la petición en el registro de actividad. |
+| **Telegram Notifications** | Te avisa por Telegram de lo que pasa en el servidor: contenido nuevo, quién ve qué, accesos, plugins… |
 
 Lo que está pensado para más adelante, en [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -75,7 +76,7 @@ Cada plugin aparece con su imagen en el panel de plugins, y el Blog, el Diario y
    - **Diary**: «Mi diario» en el menú de tu usuario (arriba a la derecha), o ve a `#/diary`. Si ya veías películas, pulsa «Traer lo que ya he visto».
    - **Watchlist**: «Mi lista» en el mismo menú. Para añadir algo, usa el menú de tres puntos de cualquier carátula.
    - **Blog**: «Blog» en el menú lateral. Si no lo quieres ahí, se desactiva en los ajustes del plugin.
-   - **AdminMessages, Recomendación Semanal**: se configuran desde su página en el panel de administración.
+   - **AdminMessages, Recomendación Semanal, Telegram Notifications**: se configuran desde su página en el panel de administración.
 
 Cosas que conviene saber:
 
@@ -191,6 +192,49 @@ Lista personal "para ver" por usuario (distinta de Favoritos). Se anade/quita de
 - Tests: node tests/blog-js/diary-e2e.js tambien recorre esta pantalla contra una instancia de pruebas real.
 
 Codigo en [`src/Watchlist`](src/Watchlist).
+
+## Telegram Notifications
+
+![Telegram Notifications](docs/img/plugins/telegram-notifications-banner.png)
+
+Avisos del servidor por Telegram (Jellyfin 12.2): contenido añadido y borrado, reproducción, usuarios y accesos,
+tareas, plugins y entradas del registro de actividad (para que otros plugins avisen por aquí).
+
+- Cada usuario de Jellyfin tiene su bot, chat, tema opcional, los avisos que quiere (39 tipos) y sus textos.
+- Proxy HTTP opcional y una dirección pública distinta para los enlaces de los mensajes.
+- Los episodios añadidos a la vez se juntan en un solo aviso, con póster.
+- El progreso de reproducción se avisa como mucho una vez cada 10 minutos (se puede cambiar).
+- Importa usuarios, textos, proxy y direcciones de «Telegram Notifier» con un botón, sin pisar lo ya configurado. Con
+  los dos plugins activos los avisos llegarían duplicados.
+- Para añadir un aviso: una línea en `Core/EventCatalog.cs` y publicar un `Notice` con esa clave.
+
+Los textos se editan en la página, con «Edit template». Admiten el
+[HTML de Telegram](https://core.telegram.org/bots/api#html-style) y estos campos; una línea cuyos campos están todos
+vacíos no se envía:
+
+| Avisos | Campos |
+| --- | --- |
+| Biblioteca y reproducción | `{name}` `{year}` `{genres}` `{overview}` `{duration}` `{mediatype}` `{link}` (salvo en borrados) |
+| Temporadas y episodios | además `{series}` `{season}` `{episode}` `{code}` (S01E02; temporadas, solo `{series}` y `{season}`) |
+| Música | además `{artist}` |
+| Reproducción | además `{user}` `{device}` `{client}` `{playmethod}` `{progress}` |
+| Accesos y sesiones | `{user}` `{device}` `{client}` `{ip}` |
+| Usuarios | `{user}` |
+| User Data Saved | los de biblioteca, `{user}` y `{action}` |
+| Plugins | `{name}` `{version}` `{changelog}` `{detail}` (error) |
+| Tareas y subtítulos | `{name}` `{detail}`; en tareas también `{description}` `{category}` |
+| Registro de actividad | `{name}` `{overview}` `{type}` |
+
+Compilar y probar (dentro de docker, en la máquina de desarrollo, como el resto de plugins):
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/src -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet test tests/Jellyfin.Plugin.TelegramNotifications.Tests
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/src -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet build src/TelegramNotifications -c Release
+# servidor desechable + Telegram falso; nunca contra el servidor real
+python3 tests/telegram_notifications_e2e.py /tmp/telegram-notifications-e2e src/TelegramNotifications/bin/Release/net10.0/Jellyfin.Plugin.TelegramNotifications.dll
+```
+
+Código en [`src/TelegramNotifications`](src/TelegramNotifications).
 
 ## Desarrollo
 

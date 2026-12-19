@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Telegram Notifications</title></head>
+<body>
+<div id="TelegramNotificationsPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button,emby-checkbox,emby-select,emby-textarea">
+  <style>
+    #TelegramNotificationsPage .taRow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5em; }
+    #TelegramNotificationsPage .taRow .checkboxContainer { flex: 1 1 16em; margin-bottom: 0; }
+    #TelegramNotificationsPage .taSub { margin-left: 2.2em; }
+    #TelegramNotificationsPage .taTopic { margin-bottom: .8em; }
+    #TelegramNotificationsPage textarea { width: 100%; box-sizing: border-box; margin: .3em 0 1em; }
+    #TelegramNotificationsPage #taTest.taGood { background: #2e7d32; color: #fff; }
+    #TelegramNotificationsPage #taTest.taBad { background: #c62828; color: #fff; }
+  </style>
+  <div data-role="content">
+    <div class="content-primary">
+      <form id="taForm" autocomplete="off">
+        <div class="sectionTitleContainer flex align-items-center">
+          <h2 class="sectionTitle">Telegram Notifications</h2>
+          <a is="emby-linkbutton" class="raised button-alt headerHelpButton" target="_blank" rel="noopener"
+             href="https://github.com/luiscorbachoflores/jellyfin_plugins#telegram-notifications">Help</a>
+        </div>
+
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-config="Enabled"><span>Enable plugin</span></label>
+        <div class="inputContainer">
+          <input is="emby-input" type="text" data-config="ServerUrl" label="Server URL">
+          <div class="fieldDescription">Address of this server, used for the links in the messages.</div>
+        </div>
+        <div class="inputContainer">
+          <input is="emby-input" type="text" data-config="ServerDisplayUrl" label="Server Display URL (optional)">
+          <div class="fieldDescription">If set, messages link here instead. http:// is added when there is no protocol.</div>
+        </div>
+
+        <div class="selectContainer"><select is="emby-select" id="taUser" label="User to configure"></select></div>
+
+        <h3>HTTP proxy (all users)</h3>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-config="ProxyEnabled"><span>Use a proxy to reach Telegram</span></label>
+        <div class="inputContainer"><input is="emby-input" type="text" data-config="ProxyHost" label="Host"></div>
+        <div class="inputContainer"><input is="emby-input" type="number" min="1" max="65535" data-config="ProxyPort" label="Port"></div>
+        <div class="inputContainer"><input is="emby-input" type="text" autocomplete="off" data-config="ProxyUsername" label="Username"></div>
+        <div class="inputContainer"><input is="emby-input" type="password" autocomplete="new-password" data-config="ProxyPassword" label="Password"></div>
+
+        <h3>Telegram bot of <span class="taUserName"></span></h3>
+        <div class="inputContainer"><input is="emby-input" type="password" autocomplete="new-password" data-user="BotToken" label="Bot token"></div>
+        <div class="inputContainer"><input is="emby-input" type="text" data-user="ChatId" label="Chat ID"></div>
+        <div class="inputContainer"><input is="emby-input" type="text" data-user="ThreadId" label="Thread ID (optional)"></div>
+        <button is="emby-button" type="button" id="taTest" class="raised"><span>Save and send a test message</span></button>
+
+        <h3>Options of <span class="taUserName"></span></h3>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-user="Enabled"><span>Enable notifications for this user</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-user="Silent"><span>Send without sound</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-user="SkipOwnActivity"><span>Skip this user's own activity</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-user="PreferSeriesImage"><span>Use the series image for episodes</span></label>
+
+        <h3>Notifications for <span class="taUserName"></span></h3>
+        <div id="taTopics"></div>
+
+        <h3>Extras</h3>
+        <div id="taActivity"></div>
+        <div class="inputContainer">
+          <input is="emby-input" type="text" data-config="ActivityTypes" label="Activity log types to forward (all users)">
+          <div class="fieldDescription">Separated by commas, * allowed at the end. For example: JellyAsk.*, UserPasswordChanged</div>
+        </div>
+        <div class="inputContainer">
+          <input is="emby-input" type="number" min="5" data-config="LibraryDelaySeconds" label="Seconds to wait for the library to settle (all users)">
+        </div>
+        <div class="inputContainer">
+          <input is="emby-input" type="number" min="0" data-config="ProgressMinutes" label="Minutes between Playback Progress messages (all users)">
+        </div>
+        <button is="emby-button" type="button" id="taImport" class="raised"><span>Import from Telegram Notifier</span></button>
+
+        <br><br>
+        <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+      </form>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var page = document.querySelector('#TelegramNotificationsPage');
+    var pluginId = '1ffe58a6-bd7d-4c45-a662-e00a1005a1b8';
+    var catalog = null, config = null, current = null;
+
+    function one(selector) { return page.querySelector(selector); }
+    function all(selector) { return Array.from(page.querySelectorAll(selector)); }
+    function plain(id) { return (id || '').replace(/-/g, '').toLowerCase(); }
+    function escape(text) {
+      var node = document.createElement('div');
+      node.textContent = text;
+      return node.innerHTML.replace(/"/g, '&quot;');
+    }
+
+    // ---- lista de avisos: se dibuja una vez y se rellena al cambiar de usuario
+
+    function checkbox(kind, key, label) {
+      return '<label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-' + kind + '="' + key + '"><span>'
+        + escape(label) + '</span></label>';
+    }
+
+    function eventRow(event, indented) {
+      return '<div class="' + (indented ? 'taSub' : 'taTopic') + '"><div class="taRow">' + checkbox('event', event.Key, event.Label)
+        + '<button is="emby-button" type="button" class="raised" data-edit="' + event.Key + '"><span>Edit template</span></button>'
+        + '<button is="emby-button" type="button" class="raised" data-reset="' + event.Key + '"><span>Reset template</span></button></div>'
+        + '<textarea is="emby-textarea" class="emby-textarea" rows="6" hidden data-template="' + event.Key + '" aria-label="'
+        + escape(event.Label) + ' template"></textarea></div>';
+    }
+
+    function draw() {
+      var topics = catalog.Groups.map(function (group) {
+        var members = catalog.Events.filter(function (e) { return e.Group === group.Key; });
+        return {
+          label: group.Label,
+          html: '<div class="taTopic">' + checkbox('group', group.Key, group.Label)
+            + members.map(function (e) { return eventRow(e, true); }).join('') + '</div>'
+        };
+      });
+      catalog.Events.forEach(function (e) {
+        if (!e.Group && e.Key !== 'activity') { topics.push({ label: e.Label, html: eventRow(e, false) }); }
+      });
+      topics.sort(function (a, b) { return a.label.localeCompare(b.label, 'en'); });
+      one('#taTopics').innerHTML = topics.map(function (t) { return t.html; }).join('');
+      one('#taActivity').innerHTML = eventRow(eventOf('activity'), false);
+    }
+
+    function eventOf(key) { return catalog.Events.find(function (e) { return e.Key === key; }); }
+
+    // ---- usuario elegido
+
+    function blank(id, name) {
+      return {
+        UserId: id, Name: name, Enabled: true, BotToken: '', ChatId: '', ThreadId: '', Silent: false,
+        SkipOwnActivity: false, PreferSeriesImage: false, Groups: [], Events: [], Templates: []
+      };
+    }
+
+    function fillUsers(users) {
+      var known = users.map(function (u) { return { id: plain(u.Id), name: u.Name, label: u.Name }; });
+      config.Recipients.forEach(function (r) {
+        if (!known.some(function (u) { return u.id === plain(r.UserId); })) {
+          known.push({ id: plain(r.UserId), name: r.Name, label: (r.Name || r.UserId) + ' (no longer in Jellyfin)' });
+        }
+      });
+      var select = one('#taUser'), before = select.value;
+      select.innerHTML = known.map(function (u) {
+        return '<option value="' + escape(u.id) + '" data-name="' + escape(u.name) + '">' + escape(u.label) + '</option>';
+      }).join('');
+      if (known.some(function (u) { return u.id === before; })) { select.value = before; }
+    }
+
+    function showUser() {
+      var select = one('#taUser'), option = select.options[select.selectedIndex];
+      current = config.Recipients.find(function (r) { return plain(r.UserId) === select.value; }) || blank(select.value, option.dataset.name);
+      current.Name = option.dataset.name;
+      all('.taUserName').forEach(function (n) { n.textContent = current.Name; });
+      write('user', current);
+      all('[data-group]').forEach(function (n) { n.checked = current.Groups.indexOf(n.dataset.group) >= 0; });
+      all('[data-event]').forEach(function (n) { n.checked = current.Events.indexOf(n.dataset.event) >= 0; });
+      all('[data-template]').forEach(function (n) {
+        var own = current.Templates.find(function (t) { return t.Key === n.dataset.template; });
+        n.value = own ? own.Text : eventOf(n.dataset.template).Template;
+        n.hidden = true;
+      });
+    }
+
+    // ---- de la página al objeto y al revés
+
+    function write(kind, source) {
+      all('[data-' + kind + ']').forEach(function (n) {
+        var value = source[n.dataset[kind]];
+        if (n.type === 'checkbox') { n.checked = !!value; } else { n.value = value === null || value === undefined ? '' : value; }
+      });
+    }
+
+    function read(kind, target) {
+      all('[data-' + kind + ']').forEach(function (n) {
+        var key = n.dataset[kind];
+        if (n.type === 'checkbox') {
+          target[key] = n.checked;
+        } else if (n.type === 'number') {
+          var number = parseInt(n.value, 10);
+          if (!isNaN(number)) { target[key] = number; }
+        } else {
+          target[key] = n.value.trim();
+        }
+      });
+    }
+
+    function marked(kind) {
+      return all('[data-' + kind + ']').filter(function (n) { return n.checked; }).map(function (n) { return n.dataset[kind]; });
+    }
+
+    function collect() {
+      read('config', config);
+      read('user', current);
+      current.Groups = marked('group');
+      current.Events = marked('event');
+      current.Templates = all('[data-template]').filter(function (n) {
+        return n.value.trim() && n.value !== eventOf(n.dataset.template).Template;
+      }).map(function (n) { return { Key: n.dataset.template, Text: n.value }; });
+
+      // un usuario que solo se ha mirado no se guarda
+      var untouched = JSON.stringify(current) === JSON.stringify(blank(current.UserId, current.Name));
+      if (!untouched && config.Recipients.indexOf(current) < 0) { config.Recipients.push(current); }
+    }
+
+    function save() {
+      collect();
+      return ApiClient.updatePluginConfiguration(pluginId, config);
+    }
+
+    function load() {
+      return Promise.all([
+        ApiClient.getPluginConfiguration(pluginId),
+        ApiClient.getUsers(),
+        catalog || ApiClient.getJSON(ApiClient.getUrl('TelegramNotifications/Events'))
+      ]).then(function (loaded) {
+        config = loaded[0];
+        if (!catalog) { catalog = loaded[2]; draw(); }
+        write('config', config);
+        fillUsers(loaded[1]);
+        showUser();
+      });
+    }
+
+    function post(path) {
+      return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('TelegramNotifications/' + path), dataType: 'json' });
+    }
+
+    // ---- botones
+
+    page.addEventListener('pageshow', function () {
+      Dashboard.showLoadingMsg();
+      load().finally(function () { Dashboard.hideLoadingMsg(); });
+    });
+
+    one('#taUser').addEventListener('change', function () {
+      collect();
+      showUser();
+    });
+
+    one('#taForm').addEventListener('click', function (ev) {
+      var button = ev.target.closest('[data-edit],[data-reset]');
+      if (!button) { return; }
+      var key = button.dataset.edit || button.dataset.reset;
+      var text = one('[data-template="' + key + '"]');
+      if (button.dataset.edit) { text.hidden = !text.hidden; } else { text.value = eventOf(key).Template; }
+    });
+
+    one('#taTest').addEventListener('click', function () {
+      var button = this;
+      button.disabled = true;
+      save().then(function () { return post('Test/' + current.UserId); })
+        .then(function (answer) { return answer.Sent; }, function () { return false; })
+        .then(function (sent) {
+          button.disabled = false;
+          button.classList.add(sent ? 'taGood' : 'taBad');
+          setTimeout(function () { button.classList.remove('taGood', 'taBad'); }, 2000);
+        });
+    });
+
+    one('#taImport').addEventListener('click', function () {
+      save().then(function () { return post('Import'); }).then(function (answer) {
+        return load().then(function () { Dashboard.alert('Users imported: ' + answer.Imported); });
+      }).catch(function () { Dashboard.alert('The Telegram Notifier settings could not be imported.'); });
+    });
+
+    one('#taForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      Dashboard.showLoadingMsg();
+      save().then(Dashboard.processPluginConfigurationUpdateResult, function () {
+        Dashboard.hideLoadingMsg();
+        Dashboard.alert('The settings could not be saved.');
+      });
+    });
+  })();
+  </script>
+</div>
+</body>
+</html>
