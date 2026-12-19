@@ -22,8 +22,6 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PLUGINS = {
     'JellyAsk': ('JellyAsk', 'c3f4a9e2-8d1b-4f6a-9e3c-7a2b5d6e8f10'),
     'Reviews': ('Reviews', 'b7e1b6b4-6b1a-4a1a-9c1a-6f0b1e9c2d31'),
-    'LanguageBadges': ('Language Badges', '56e27219-5a61-4f3b-96c2-e7e2e2076c0a'),
-    'SearchNotifier': ('Search Notifier', '8927bd8c-5eeb-4745-90c4-edb2ebd236cc'),
     'WeeklyPick': ('Recomendación Semanal', '63a86ee3-680e-4577-8a85-a0594cd8548a'),
 }
 

@@ -1,6 +1,6 @@
 # Plugins de Jellyfin
 
-Nueve plugins pequeños que añaden cosas útiles a tu servidor Jellyfin: un diario de cine, un blog, reseñas, una lista de pendientes, avisos a los usuarios y algunos extras. Son independientes: instala solo los que quieras.
+Siete plugins pequeños que añaden cosas útiles a tu servidor Jellyfin: un diario de cine, un blog, reseñas, una lista de pendientes, avisos a los usuarios y algunos extras. Son independientes: instala solo los que quieras.
 
 No modifican ningún fichero de Jellyfin: se instalan como plugins normales desde el catálogo. Cuando sale una versión nueva de Jellyfin puede hacer falta actualizar el plugin; los de este repositorio se comprueban contra las versiones nuevas (12.3 y 12.4 ya compilan).
 
@@ -15,8 +15,8 @@ No modifican ningún fichero de Jellyfin: se instalan como plugins normales desd
 | **AdminMessages** | Avisos del administrador a los usuarios, con una campana. |
 | **Recomendación Semanal** | Un aviso una vez por semana con una recomendación. |
 | **JellyAsk** | Un botón «Pedir película» que deja la petición en el registro de actividad. |
-| **Language Badges** | Etiquetas con los idiomas de audio y subtítulos sobre cada carátula. |
-| **Search Notifier** | Avisa al administrador de lo que busca la gente. |
+
+Lo que está pensado para más adelante, en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Cómo se ve
 
@@ -75,12 +75,12 @@ Cada plugin aparece con su imagen en el panel de plugins, y el Blog, el Diario y
    - **Diary**: «Mi diario» en el menú de tu usuario (arriba a la derecha), o ve a `#/diary`. Si ya veías películas, pulsa «Traer lo que ya he visto».
    - **Watchlist**: «Mi lista» en el mismo menú. Para añadir algo, usa el menú de tres puntos de cualquier carátula.
    - **Blog**: «Blog» en el menú lateral. Si no lo quieres ahí, se desactiva en los ajustes del plugin.
-   - **AdminMessages, Recomendación Semanal, Search Notifier**: se configuran desde su página en el panel de administración.
+   - **AdminMessages, Recomendación Semanal**: se configuran desde su página en el panel de administración.
 
 Cosas que conviene saber:
 
 - Funcionan en el **cliente web** de Jellyfin. Las aplicaciones nativas (móvil, tele) no muestran estas pantallas.
-- Casi todos son para **Jellyfin 12.2**. Reviews, JellyAsk, Language Badges y Search Notifier tienen también versión para 10.11.
+- Casi todos son para **Jellyfin 12.2**. Reviews y JellyAsk tienen también versión para 10.11.
 - Los datos de cada plugin se guardan en la carpeta de plugins de tu servidor, en una base de datos propia. Para quitarlos, desinstala el plugin y borra su carpeta `<Nombre>.Data`.
 - Puedes añadir `manifest-staging.json` en vez de `manifest.json` si quieres las versiones nuevas antes.
 
@@ -114,37 +114,6 @@ Añade un **botón flotante "Pedir película"** (ya no un enlace en el cajón la
 - En Jellyfin 12.x la cabecera `X-Emby-Token` está retirada: el plugin envía `Authorization: MediaBrowser Token="..."` (desde la 1.2.1.0). Cualquier script propio o plugin (p. ej. Reviews) que llame a la API de Jellyfin debe usar esa cabecera en 12.x.
 
 Código en [`src/JellyAsk`](src/JellyAsk).
-
-## Language Badges
-
-![Language Badges](docs/img/plugins/language-badges-banner.png)
-
-Muestra, de un vistazo, en qué idioma está cada película o serie: chips de **audio** (`ES`, `EN`, `LAT`, `JA`...) sobre el póster en biblioteca, inicio y búsqueda, y una línea **Audio / Subtítulos** en la ficha. Los idiomas que el usuario prefiere se resaltan en amarillo. Lee los `MediaStreams` ya analizados por Jellyfin (incluye versiones alternativas; las series agregan sus episodios).
-
-![Biblioteca con insignias de idioma](docs/img/2-movies.png)
-![Ficha con audio y subtítulos](docs/img/3-detail.png)
-
-- API: `GET /LanguageBadges/Items?ids=a,b,c` (token de usuario). Script cliente inyectado al servir `index.html` (`/LanguageBadges/client.js`).
-- Las insignias solo aparecen en el cliente web de Jellyfin (no en apps nativas).
-- Opciones en Panel → Plugins → Language Badges: idiomas destacados, subtítulos, series, máximo de chips.
-
-Código en [`src/LanguageBadges`](src/LanguageBadges).
-
-## Search Notifier
-
-![Search Notifier](docs/img/plugins/search-notifier-banner.png)
-
-Avisa al admin cuando un usuario busca algo. Detecta cualquier petición con `searchTerm` (web, Android, Swiftfin, Kodi...), agrupa el "buscar mientras escribes" en una sola búsqueda y guarda **solo** usuario, término, nº de resultados y fecha. Cada búsqueda se anota en el **Registro de actividad** del panel de administración (visible ahí y reutilizable por cualquier plugin de notificaciones que lea la actividad, p. ej. hacia Telegram). Opcionalmente envía además un webhook JSON (`text` para Slack/Mattermost, `content` para Discord, o Telegram directo con `chat_id`). La opción "solo sin resultados" avisa de lo que alguien busca y no tienes.
-
-![Registro de actividad del panel](docs/img/9-actividad.png)
-![Búsqueda sin resultados](docs/img/5-ana-busca-sin-resultados.png)
-![Aviso en el móvil (maqueta con el texto real del webhook)](docs/img/8-aviso-movil.png)
-![Configuración y últimas búsquedas](docs/img/7-config-searchnotifier.png)
-
-- API admin: `GET/DELETE /SearchNotifier/Log`, `POST /SearchNotifier/TestWebhook`.
-- Privacidad: se registran las búsquedas de los usuarios; conviene avisarles.
-
-Código en [`src/SearchNotifier`](src/SearchNotifier).
 
 ## Recomendación Semanal (WeeklyPick)
 
@@ -232,8 +201,6 @@ cd src/Reviews   # o src/JellyAsk
 dotnet build -c Release -o build
 ```
 
-Para Language Badges y Search Notifier hay un script que genera los zips e `meta.json`: `scripts/build-new-plugins.sh [versionJellyfin] [dirPlugins]` (por defecto 10.11.8; p. ej. `12.1.0` para Jellyfin 12, con `targetAbi` acorde). Tests en [`tests/`](tests) (`setup_and_test.py`, `webhook_test.py`, `ui_screenshots.py`, `search_demo.py`).
-
 El resultado en `build/` incluye el DLL del plugin y sus dependencias. Para desplegar manualmente, copia el contenido a `config/plugins/<Nombre>_<version>/` de tu instancia de Jellyfin.
 
 Para empaquetar una tanda para Jellyfin 12.2 (zips en dist/ y entradas nuevas en manifest.json y manifest-staging.json) esta `scripts/release.py`: `python3 scripts/release.py Blog Diary Watchlist`. No sube nada; las releases de GitHub se crean despues con los zips.
@@ -242,4 +209,4 @@ Para comprobar pronto si una version nueva de Jellyfin rompe un plugin, compila 
 
 ## Compatibilidad
 
-Reviews y JellyAsk: probados contra Jellyfin **10.11.11**. Language Badges y Search Notifier: probados en **10.11.8** y **12.1.0** (API y navegador headless). El anclaje visual usa clases del cliente web oficial (`.itemDetailPage`, `.overview-controls`, `.mainDrawer-scrollContainer`, `.btnSettings`); si una versión futura de Jellyfin cambia esa estructura, solo haría falta actualizar el JS correspondiente (`src/Reviews/wwwroot/reviews.js` o `src/JellyAsk/wwwroot/jellyask.js`), no el resto del plugin.
+Reviews y JellyAsk: probados contra Jellyfin **10.11.11**. El anclaje visual usa clases del cliente web oficial (`.itemDetailPage`, `.overview-controls`, `.mainDrawer-scrollContainer`, `.btnSettings`); si una versión futura de Jellyfin cambia esa estructura, solo haría falta actualizar el JS correspondiente (`src/Reviews/wwwroot/reviews.js` o `src/JellyAsk/wwwroot/jellyask.js`), no el resto del plugin.

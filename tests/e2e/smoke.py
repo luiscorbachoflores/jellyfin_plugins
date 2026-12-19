@@ -5,10 +5,8 @@ Each check prints PASS/FAIL/INFO; the process exit code is the number of FAILs (
 Every browser session also reports console errors/warnings, page errors and failed requests, which count as FAIL.
 """
 import datetime
-import http.server
 import json
 import os
-import threading
 import time
 import traceback
 
@@ -278,140 +276,6 @@ def test_reviews(inst, pw, shots, ctx):
         s.close()
 
 
-# --------------------------------------------------------------------------------------------- Language Badges
-def test_badges(inst, pw, shots, ctx):
-    P = 'LanguageBadges'
-    tok, it = ctx['user_tok'], ctx['items']
-    st, _ = inst.call('GET', '/LanguageBadges/Items?ids=' + it['m1'][0])
-    chk(P, 'Items sin token -> 401', st == 401, st)
-    st, res = inst.call('GET', '/LanguageBadges/Items?ids=%s,%s,%s' % (it['m1'][0], it['m2'][0], it['m3'][0]), token=tok)
-    chk(P, 'API: audio ES+EN y subtitulo ES en pelicula 1', st == 200 and res[it['m1'][0]]['Audio'] == ['ES', 'EN'] and 'ES' in res[it['m1'][0]]['Subtitles'], res)
-    chk(P, 'API: pista "Latino" -> LAT', res[it['m2'][0]]['Audio'] == ['LAT'], res.get(it['m2'][0]))
-    chk(P, 'API: pista sin etiqueta -> ?', res[it['m3'][0]]['Audio'] == ['?'], res.get(it['m3'][0]))
-    st, res = inst.call('GET', '/LanguageBadges/Items?ids=' + ','.join(['%032x' % i for i in range(1, 201)]), token=tok)
-    chk(P, '200 ids inexistentes: 200 y rapido', st == 200)
-    st, res = inst.call('GET', '/LanguageBadges/Items?ids=zzz,,%27%3B--', token=tok)
-    chk(P, 'ids basura -> 200 vacio', st == 200 and res == {}, st)
-    for prof in ('desktop', 'mobile'):
-        s = browser.Session(pw, inst, prof, shots=shots, tag='badges').login()
-        try:
-            s.settle(2500)
-            chk(P, 'chips en tarjetas de inicio (%s)' % prof, s.count('.card .lb-badges') >= 3, s.count('.card .lb-badges'))
-            s.shot('home')
-            s.nav('#/movies?topParentId=' + it['lib_movies'][0], 3500)
-            texts = s.page.eval_on_selector_all('.page:not(.hide) .lb-badges', 'els => els.map(e => e.textContent)')
-            chk(P, 'biblioteca de peliculas: chips ES/EN/LAT/? (%s)' % prof, any('ES' in t and 'EN' in t for t in texts) and any('LAT' in t for t in texts) and any('?' in t for t in texts), texts)
-            s.shot('library')
-            s.nav('#/details?id=' + it['m1'][0], 3500)
-            chk(P, 'ficha: fila de idiomas (%s)' % prof, s.count('.itemDetailPage:not(.hide) .lb-detail') == 1, s.count('.itemDetailPage:not(.hide) .lb-detail'))
-            s.shot('movie')
-            s.nav('#/details?id=' + it['series'][0], 3500)
-            chk(P, 'ficha de serie: fila + chips en episodios/temporadas (%s)' % prof, s.count('.itemDetailPage:not(.hide) .lb-detail') == 1)
-            s.shot('series')
-            s.nav('#/details?id=' + it['season2'][0], 3500)
-            chk(P, 'temporada 2: JA (%s)' % prof, 'JA' in (s.js("[...document.querySelectorAll('.itemDetailPage:not(.hide) .lb-detail')].map(e=>e.textContent).join(' ')") or ''))
-            s.nav('#/details?id=' + it['ep3'][0], 3500)
-            chk(P, 'episodio: fila de idiomas (%s)' % prof, s.count('.itemDetailPage:not(.hide) .lb-detail') == 1)
-            # item shown replaced on same page: chips follow the item
-            s.nav('#/details?id=' + it['m2'][0], 3500)
-            row = s.js("(document.querySelector('.itemDetailPage:not(.hide) .lb-detail')||{}).textContent")
-            chk(P, 'pelicula 2: LAT, sin restos de la anterior (%s)' % prof, 'LAT' in (row or '') and 'EN' not in (row or ''), row)
-            s.nav('#/search', 2000)
-            s.page.fill('.searchFields input, input[type=search], #searchTextInput', 'Pelicula')
-            s.settle(4000)
-            chk(P, 'busqueda: chips en resultados (%s)' % prof, s.count('.page:not(.hide) .lb-badges') >= 1, s.count('.page:not(.hide) .lb-badges'))
-            s.shot('search')
-            # re-render robustness: removing chips leads to repaint
-            s.js("document.querySelectorAll('.lb-badges').forEach(e => e.remove())")
-            s.settle(1500)
-            chk(P, 'chips se repintan si se borran del DOM (%s)' % prof, s.count('.page:not(.hide) .lb-badges') >= 1)
-            no_errors(P, s, prof)
-        except Exception:
-            fail_exc(P, 'excepcion en test UI (%s)' % prof)
-        finally:
-            s.close()
-
-
-# --------------------------------------------------------------------------------------------- Search Notifier
-class Hook(http.server.BaseHTTPRequestHandler):
-    got = []
-
-    def do_POST(self):
-        n = int(self.headers.get('Content-Length', 0))
-        Hook.got.append(self.rfile.read(n).decode())
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b'ok')
-
-    def log_message(self, *a):
-        pass
-
-
-def test_search(inst, pw, shots, ctx):
-    P = 'SearchNotifier'
-    tok, atok, it = ctx['user_tok'], ctx['admin_tok'], ctx['items']
-    srv = http.server.ThreadingHTTPServer(('0.0.0.0', 8190), Hook)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    try:
-        st, _ = inst.call('GET', '/SearchNotifier/Log', token=tok)
-        chk(P, 'Log como usuario normal -> 403', st == 403, st)
-        st, _ = inst.call('GET', '/SearchNotifier/Log')
-        chk(P, 'Log sin token -> 401', st == 401, st)
-        st, _ = inst.call('DELETE', '/SearchNotifier/Log', token=tok)
-        chk(P, 'DELETE Log como usuario normal -> 403', st == 403, st)
-        st, _ = inst.call('POST', '/SearchNotifier/TestWebhook', token=tok)
-        chk(P, 'TestWebhook como usuario normal -> 403', st == 403, st)
-        st, cfg = inst.call('GET', '/Plugins/%s/Configuration' % guid(P), token=atok)
-        cfg.update({'WebhookUrl': 'http://172.17.0.1:8190/hook', 'DebounceSeconds': 2, 'TelegramChatId': '123'})
-        inst.call('POST', '/Plugins/%s/Configuration' % guid(P), cfg, token=atok)
-        st, r = inst.call('POST', '/SearchNotifier/TestWebhook', token=atok)
-        chk(P, 'TestWebhook admin funciona', st == 200 and r.get('ok'), r)
-        inst.call('DELETE', '/SearchNotifier/Log', token=atok)
-        for prof in ('desktop', 'mobile'):
-            s = browser.Session(pw, inst, prof, shots=shots, tag='search').login()
-            try:
-                s.nav('#/search', 2500)
-                box = s.page.locator('.searchFields input, input[type=search], #searchTextInput').first
-                box.click()
-                for ch in 'pelicula':
-                    box.type(ch, delay=120)
-                s.settle(5000)
-                s.shot('results')
-                no_errors(P, s, prof)
-            finally:
-                s.close()
-        st, log = inst.call('GET', '/SearchNotifier/Log?limit=20', token=atok)
-        chk(P, 'busqueda real por la UI registrada (una entrada por busqueda, no por letra)', 1 <= len(log) <= 2 and log[0]['Term'] == 'pelicula', [(e['UserName'], e['Term'], e['TotalResults']) for e in log])
-        chk(P, 'recuento de resultados > 0', log and (log[0]['TotalResults'] or 0) > 0, log[0] if log else None)
-        chk(P, 'webhook recibido con chat_id', any('"chat_id"' in g and 'pelicula' in g for g in Hook.got), len(Hook.got))
-        st, ev = inst.call('GET', '/System/ActivityLog/Entries?limit=30', token=atok)
-        chk(P, 'entrada en el registro de actividad', any(e.get('Type') == 'SearchNotifier' for e in ev['Items']))
-        # search with special chars / very long term must not break the search itself
-        st, r = inst.call('GET', '/Items?searchTerm=%s&Recursive=true&Limit=5' % ('a' * 5000), token=tok)
-        chk(P, 'termino de 5000 caracteres no rompe la busqueda', st in (200, 400, 414), st)
-        st, r = inst.call('GET', '/Items?searchTerm=%27%20OR%201%3D1--&Recursive=true&Limit=5', token=tok)
-        chk(P, 'termino con comillas no rompe la busqueda', st == 200, st)
-        # concurrency: 30 users searching at once
-        from concurrent.futures import ThreadPoolExecutor
-        def q(i):
-            return inst.call('GET', '/Items?searchTerm=carga%d&Recursive=true&Limit=5&IncludeItemTypes=Movie' % i, token=tok, dev='q%d' % i)[0]
-        with ThreadPoolExecutor(30) as ex:
-            codes = list(ex.map(q, range(60)))
-        chk(P, '60 busquedas concurrentes sin error', all(c == 200 for c in codes), sorted(set(codes)))
-        # admin config page
-        s = browser.Session(pw, inst, 'desktop', user=ADMIN, password=ADMIN_PW, shots=shots, tag='search').login()
-        try:
-            s.nav('#/configurationpage?name=' + 'Search%20Notifier', 3500)
-            chk(P, 'pagina de configuracion carga y lista busquedas', s.count('#snRefresh') >= 1)
-            s.shot('config')
-            no_errors(P, s, 'config')
-        finally:
-            s.close()
-    finally:
-        srv.shutdown()
-        srv.server_close()
-
-
 # --------------------------------------------------------------------------------------------- WeeklyPick
 def test_weeklypick(inst, pw, shots, ctx):
     P = 'WeeklyPick'
@@ -534,7 +398,6 @@ def test_tv(inst, pw, shots, ctx):
         s.nav('#/details?id=' + it['m1'][0], 3500)
         chk(P, 'Reviews: lista de resenas presente en TV', s.count('.itemDetailPage:not(.hide) .reviewsWidget .reviewsList') == 1)
         chk(P, 'Reviews: sin formulario en TV (solo lectura)', s.count('.itemDetailPage:not(.hide) .reviewsWidget .reviewsForm') == 0)
-        chk(P, 'LanguageBadges: fila de idiomas en TV', s.count('.itemDetailPage:not(.hide) .lb-detail') == 1)
         s.shot('movie')
         no_errors(P, s, 'tv')
     finally:
@@ -545,7 +408,7 @@ def test_tv(inst, pw, shots, ctx):
 # --------------------------------------------------------------------------------------------- config pages
 def test_config_pages(inst, pw, shots, ctx):
     P = 'ConfigPages'
-    names = {'JellyAsk': 'JellyAsk', 'Reviews': 'Reviews', 'LanguageBadges': 'Language%20Badges', 'SearchNotifier': 'Search%20Notifier'}
+    names = {'JellyAsk': 'JellyAsk', 'Reviews': 'Reviews'}
     for key, name in names.items():
         for prof in ('desktop', 'mobile'):
             s = browser.Session(pw, inst, prof, user=ADMIN, password=ADMIN_PW, shots=shots, tag='config-' + key).login()
@@ -564,8 +427,6 @@ def test_config_pages(inst, pw, shots, ctx):
 TESTS = {
     'JellyAsk': test_jellyask,
     'Reviews': test_reviews,
-    'LanguageBadges': test_badges,
-    'SearchNotifier': test_search,
     'WeeklyPick': test_weeklypick,
     'Tema': test_theming,
     'TV': test_tv,
@@ -578,10 +439,8 @@ def run_empty(inst, shots):
     P = 'Vacio'
     tok, uid = inst.login(USER, USER_PW, 'ana')
     atok, _ = inst.login(ADMIN, ADMIN_PW, 'admin')
-    chk(P, 'LanguageBadges: lista vacia -> {}', inst.call('GET', '/LanguageBadges/Items?ids=abc', token=tok) == (200, {}))
     chk(P, 'Reviews: GET de elemento inexistente -> 200 vacio', inst.call('GET', '/Reviews/' + '0' * 31 + '1')[0] == 200)
     chk(P, 'Reviews: POST a elemento inexistente -> 404', inst.call('POST', '/Reviews/' + '0' * 31 + '1', {'Rating': 3}, token=tok)[0] == 404)
-    chk(P, 'SearchNotifier: registro vacio', inst.call('GET', '/SearchNotifier/Log', token=atok) == (200, []))
     chk(P, 'WeeklyPick: sin entradas -> Show=false', inst.call('GET', '/WeeklyPick/Current', token=tok)[1].get('Show') is False)
     with sync_playwright() as pw:
         for prof in ('desktop', 'mobile'):
@@ -589,7 +448,7 @@ def run_empty(inst, shots):
             try:
                 s.settle(2500)
                 s.shot('home')
-                chk(P, 'inicio sin bibliotecas: sin chips ni widgets (%s)' % prof, s.count('.lb-badges') == 0 and s.count('.reviewsWidget') == 0)
+                chk(P, 'inicio sin bibliotecas: sin widgets (%s)' % prof, s.count('.reviewsWidget') == 0)
                 s.nav('#/search', 2500)
                 s.page.fill('.searchFields input, input[type=search], #searchTextInput', 'nada')
                 s.settle(3000)
