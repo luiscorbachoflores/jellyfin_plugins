@@ -36,10 +36,8 @@ y los resultados a `<shots>/results.json`.
 | Carga | Cada plugin figura como `Active` en `/Plugins`. |
 | JellyAsk | Auth (401 anónimo), límites, anti-flood, FAB (tamaño, nombre accesible, ocultación en `#/video`/`#/dashboard`), diálogo (rol, foco, trampa de tabulación, ESC, retorno de foco), recreación del nodo, errores de consola. |
 | Reviews | Auth y permisos (propio/ajeno/admin), validación (rango, longitud, GUID, elemento inexistente), anti-flood, 30 usuarios concurrentes, widget en película/serie/temporada/episodio y ausencia en inicio/biblioteca/búsqueda, navegación SPA A→B→A, restauración tras re-render, XSS, teclado. |
-| LanguageBadges | API (ES+EN, LAT, `?`), ids basura, chips en inicio/biblioteca/ficha/búsqueda, repintado tras re-render. |
-| SearchNotifier | Permisos admin, búsqueda real por la UI (una entrada, no una por letra), webhook (receptor local en :8190), actividad, 60 búsquedas concurrentes. |
 | WeeklyPick | Aviso semanal una vez por usuario, diálogo accesible, `Seen`/`Reset`, “Ver ficha”. |
-| ConfigPages | Páginas del panel de los 4 plugins con interfaz (render, sin scroll horizontal, sin errores). |
+| ConfigPages | Páginas del panel de JellyAsk y Reviews (render, sin scroll horizontal, sin errores). |
 
 Cada sesión de navegador cuenta como fallo cualquier `console.error/warn`, excepción de página o respuesta HTTP >= 400
 inesperada.

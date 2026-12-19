@@ -174,60 +174,6 @@
         "imageUrl": "https://raw.githubusercontent.com/luiscorbachoflores/jellyfin_plugins/main/docs/img/plugins/jellyask-icon.png"
     },
     {
-        "guid": "56e27219-5a61-4f3b-96c2-e7e2e2076c0a",
-        "name": "Language Badges",
-        "description": "Muestra de forma clara los idiomas de audio y subtitulos de cada pelicula/serie sobre el poster y en la ficha.",
-        "overview": "Insignias ES/EN/LAT/JA... (audio) y \"sub XX\" (subtitulos) inyectadas sin modificar jellyfin-web; resalta los idiomas que le importan al usuario.",
-        "owner": "luiscorbachoflores",
-        "category": "General",
-        "versions": [
-            {
-                "version": "1.0.1.0",
-                "changelog": "Un id que Jellyfin 10.11 no puede deserializar ya no tumba el lote entero, repintado de chips tras re-render, aria-label y tipografia heredada del tema.",
-                "targetAbi": "12.2.0.0",
-                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/languagebadges-v1.0.1.0/LanguageBadges_12.2.0.zip",
-                "checksum": "5f5188b452af3a2e7c2b75e39b7855f8",
-                "timestamp": "2026-10-12T00:00:00Z"
-            },
-            {
-                "version": "1.0.0.0",
-                "changelog": "Primera version. Zip para Jellyfin 10.11.x; para Jellyfin 12.x hay un zip aparte en la release (Jellyfin.Plugin.LanguageBadges-jellyfin12.zip).",
-                "targetAbi": "10.11.0.0",
-                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/languagebadges-v1.0.0.0/Jellyfin.Plugin.LanguageBadges.zip",
-                "checksum": "58d7f56415d980753e2b35f4c0282682",
-                "timestamp": "2026-09-29T00:00:00Z"
-            }
-        ],
-        "imageUrl": "https://raw.githubusercontent.com/luiscorbachoflores/jellyfin_plugins/main/docs/img/plugins/language-badges-icon.png"
-    },
-    {
-        "guid": "8927bd8c-5eeb-4745-90c4-edb2ebd236cc",
-        "name": "Search Notifier",
-        "description": "Registra lo que buscan los usuarios y lo notifica a un webhook (Telegram, Discord, Slack...).",
-        "overview": "Detecta las busquedas (searchTerm) de cualquier cliente, las agrupa y avisa al admin; opcion de avisar solo cuando no hay resultados.",
-        "owner": "luiscorbachoflores",
-        "category": "Notifications",
-        "versions": [
-            {
-                "version": "1.0.1.0",
-                "changelog": "Middleware sin cuerpo parcial ante excepciones, recorte por lotes del registro, guarda busquedas pendientes al parar el servidor, valida la URL de prueba.",
-                "targetAbi": "12.2.0.0",
-                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/searchnotifier-v1.0.1.0/SearchNotifier_12.2.0.zip",
-                "checksum": "6045bd44e8659aa7cb3c991530454419",
-                "timestamp": "2026-10-12T00:00:00Z"
-            },
-            {
-                "version": "1.0.0.0",
-                "changelog": "Primera version. Zip para Jellyfin 10.11.x; para Jellyfin 12.x hay un zip aparte en la release (Jellyfin.Plugin.SearchNotifier-jellyfin12.zip).",
-                "targetAbi": "10.11.0.0",
-                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/searchnotifier-v1.0.0.0/Jellyfin.Plugin.SearchNotifier.zip",
-                "checksum": "f0de564994458d19e0eb22d4520fb0db",
-                "timestamp": "2026-09-29T00:00:00Z"
-            }
-        ],
-        "imageUrl": "https://raw.githubusercontent.com/luiscorbachoflores/jellyfin_plugins/main/docs/img/plugins/search-notifier-icon.png"
-    },
-    {
         "guid": "63a86ee3-680e-4577-8a85-a0594cd8548a",
         "name": "Recomendación Semanal",
         "description": "Muestra un aviso emergente, una vez por semana (reinicio los viernes), con una recomendación personal del dueño de la filmoteca.",

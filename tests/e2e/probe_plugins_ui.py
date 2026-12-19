@@ -13,7 +13,6 @@ with sync_playwright() as pw:
     s.settle(2000)
     print('JellyAsk script loaded :', s.js('!!window.__jellyAskLoaded'), '| FAB visible:', s.visible('.jellyAskFab'))
     print('Reviews script loaded  :', s.js('!!window.__reviewsPluginLoaded'))
-    print('LanguageBadges loaded  :', s.js('!!window.__languageBadgesLoaded'), '| chips on home:', s.count('.card .lb-badges'))
     print('WeeklyPick script      :', s.js('!!window.__weeklyPickLoaded'))
     s.nav('#/details?id=' + it['m3'][0], 3500)
     W = '.itemDetailPage:not(.hide) .reviewsWidget'

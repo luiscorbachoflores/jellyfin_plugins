@@ -10,7 +10,7 @@ ANCHORS = ['.itemDetailPage', '#itemDetailPage', '.overview-controls', '.overvie
            '.itemMiscInfo', '.nameContainer', '.detailPagePrimaryContainer', '.detailSection', '.mainDetailButtons',
            '.card[data-id][data-type]', '.listItem[data-id][data-type]', '.cardScalable', '.cardImageContainer',
            '.listItemBody', '.listItemBodyText', '.mainDrawer-scrollContainer', '.skinHeader', '.headerRight',
-           '.searchFields', '.searchResults', '.libraryPage', '.homePage', '.page:not(.hide)', '.reviewsWidget', '.lb-badges', '.lb-detail',
+           '.searchFields', '.searchResults', '.libraryPage', '.homePage', '.page:not(.hide)', '.reviewsWidget',
            '.jellyAskFab', '.videoOsdBottom', '#videoOsdPage']
 
 
