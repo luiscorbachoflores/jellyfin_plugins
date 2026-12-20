@@ -60,6 +60,22 @@ public class Tests
     }
 
     [Fact]
+    public void PluginActivity_IsMatchedByType_AndUnknownTypesAreIgnored()
+    {
+        Assert.Equal("watchlist.added", EventCatalog.FromActivity("WatchlistAdded")?.Key);
+        Assert.Equal("jellyask.request", EventCatalog.FromActivity("jellyaskrequest")?.Key);
+        Assert.Null(EventCatalog.FromActivity("SessionStarted"));
+        var types = EventCatalog.All.Where(e => e.ActivityType is not null).Select(e => e.ActivityType).ToList();
+        Assert.Equal(types.Count, types.Distinct().Count());
+    }
+
+    [Fact]
+    public void Review_WithoutRatingOrText_LeavesNoGaps() =>
+        Assert.Equal(
+            "⭐ <b>Someone</b> reviewed\nDune",
+            Dispatcher.Text(new Recipient(), new Notice("review.added").With("user", "Someone").With("name", "Dune").With("text", "")));
+
+    [Fact]
     public void Render_AcceptsTelegramNotifierFields()
     {
         var notice = new Notice("episode.play").With("user", "ana").With("series", "Serie").With("season", "01").With("episode", "02");

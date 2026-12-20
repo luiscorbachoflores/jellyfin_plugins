@@ -17,13 +17,15 @@ public class ActivityWatcher : IHostedService
     private readonly IActivityManager _activity;
     private readonly IUserDataManager _userData;
     private readonly IUserManager _users;
+    private readonly ILibraryManager _library;
     private readonly Dispatcher _dispatcher;
 
-    public ActivityWatcher(IActivityManager activity, IUserDataManager userData, IUserManager users, Dispatcher dispatcher)
+    public ActivityWatcher(IActivityManager activity, IUserDataManager userData, IUserManager users, ILibraryManager library, Dispatcher dispatcher)
     {
         _activity = activity;
         _userData = userData;
         _users = users;
+        _library = library;
         _dispatcher = dispatcher;
     }
 
@@ -50,6 +52,11 @@ public class ActivityWatcher : IHostedService
     private void OnEntry(object? sender, GenericEventArgs<ActivityLogEntry> e)
     {
         var entry = e.Argument;
+        if (EventCatalog.FromActivity(entry.Type) is { } known)
+        {
+            _dispatcher.Publish(FromPlugin(known.Key, entry));
+        }
+
         var filter = Plugin.Instance?.Configuration.ActivityTypes;
         if (string.IsNullOrWhiteSpace(filter) || !TypeMatches(filter, entry.Type))
         {
@@ -62,6 +69,23 @@ public class ActivityWatcher : IHostedService
             .With("type", entry.Type);
         notice.ActorUserId = entry.UserId;
         _dispatcher.Publish(notice);
+    }
+
+    /// <summary>
+    /// Contrato con los demás plugins (docs/ACTIVIDAD.md): UserId, ItemId, ShortOverview (detalle) y Overview (texto),
+    /// todos opcionales.
+    /// </summary>
+    private Notice FromPlugin(string key, ActivityLogEntry entry)
+    {
+        var item = Guid.TryParse(entry.ItemId, out var id) && id != Guid.Empty ? _library.GetItemById(id) : null;
+        var notice = item is null
+            ? new Notice(key).With("name", entry.Name)
+            : ItemNotices.Create(key, item, Plugin.Instance?.Configuration.LinkUrl() ?? string.Empty);
+        notice.With("user", entry.UserId == Guid.Empty ? "Someone" : _users.GetUserById(entry.UserId)?.Username ?? "Someone")
+            .With("detail", entry.ShortOverview)
+            .With("text", Renderer.Shorten(entry.Overview, 800));
+        notice.ActorUserId = entry.UserId;
+        return notice;
     }
 
     private void OnUserData(object? sender, UserDataSaveEventArgs e)

@@ -7,12 +7,14 @@ using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data;
+using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.Reviews.Db;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Net;
+using MediaBrowser.Model.Activity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -37,6 +39,7 @@ public class ReviewsController : ControllerBase
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IActivityManager _activityManager;
     private readonly ILogger<ReviewsController> _logger;
 
     public ReviewsController(
@@ -45,6 +48,7 @@ public class ReviewsController : ControllerBase
         ILibraryManager libraryManager,
         IUserManager userManager,
         IHttpClientFactory httpClientFactory,
+        IActivityManager activityManager,
         ILogger<ReviewsController> logger)
     {
         _repository = repository;
@@ -52,6 +56,7 @@ public class ReviewsController : ControllerBase
         _libraryManager = libraryManager;
         _userManager = userManager;
         _httpClientFactory = httpClientFactory;
+        _activityManager = activityManager;
         _logger = logger;
     }
 
@@ -166,6 +171,15 @@ public class ReviewsController : ControllerBase
         var record = await _repository.AddAsync(ids[0], userId, username, asAnonymous, rating, comment, cancellationToken).ConfigureAwait(false);
 
         await TrySendTelegramAsync(username, asAnonymous, item.Name ?? itemId, record.Rating, record.Comment).ConfigureAwait(false);
+
+        // una reseña anónima también es anónima en el registro: ni nombre ni usuario
+        await LogActivityAsync(
+            "ReviewAdded",
+            $"Reseña de {(asAnonymous ? "un usuario anónimo" : username)}: {item.Name}",
+            asAnonymous ? Guid.Empty : userGuid,
+            item.Id,
+            record.Rating > 0 ? FormattableString.Invariant($"{record.Rating:0.#}/5") : null,
+            record.Comment).ConfigureAwait(false);
 
         return Ok(new ReviewDto(record.Id, asAnonymous ? "Anónimo" : username, asAnonymous, record.Rating, record.Comment, record.CreatedAt, true));
     }
@@ -303,6 +317,27 @@ public class ReviewsController : ControllerBase
 
         var value = rating.Value;
         return !double.IsNaN(value) && value >= 0.5 && value <= 5 && Math.Abs(value * 2 - Math.Round(value * 2)) <= 0.0001;
+    }
+
+    /// <summary>
+    /// Lo deja en el registro de actividad de Jellyfin, de donde lo puede leer cualquier plugin de avisos sin que
+    /// ninguno dependa del otro (ver docs/ACTIVIDAD.md). Si falla, la acción del usuario sigue valiendo.
+    /// </summary>
+    private async Task LogActivityAsync(string type, string name, Guid userId, Guid? itemId, string? detail, string? text)
+    {
+        try
+        {
+            await _activityManager.CreateAsync(new ActivityLog(name, type, userId)
+            {
+                ItemId = itemId?.ToString("N"),
+                ShortOverview = detail,
+                Overview = text is { Length: > 500 } ? text[..500] + "…" : text,
+            }).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "No se pudo anotar {Type} en el registro de actividad", type);
+        }
     }
 
     private async Task TrySendTelegramAsync(string realUsername, bool wasAnonymous, string itemName, double rating, string comment)

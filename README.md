@@ -200,7 +200,11 @@ Codigo en [`src/Watchlist`](src/Watchlist).
 Avisos del servidor por Telegram (Jellyfin 12.2): contenido añadido y borrado, reproducción, usuarios y accesos,
 tareas, plugins y entradas del registro de actividad (para que otros plugins avisen por aquí).
 
-- Cada usuario de Jellyfin tiene su bot, chat, tema opcional, los avisos que quiere (39 tipos) y sus textos.
+- Cada usuario de Jellyfin tiene su bot, chat, tema opcional, los avisos que quiere (46 tipos) y sus textos.
+- Avisa también de lo que hacen otros plugins de este repositorio: peticiones de JellyAsk, Watchlist, Blog y Reviews.
+  No depende de ellos: si alguno no está instalado, simplemente no llega su aviso
+  ([cómo funciona](docs/ACTIVIDAD.md)). JellyAsk y Reviews pueden además mandar Telegram por su cuenta: si activas
+  aquí sus avisos, vacía el bot en su configuración para no recibirlos dobles.
 - Proxy HTTP opcional y una dirección pública distinta para los enlaces de los mensajes.
 - Los episodios añadidos a la vez se juntan en un solo aviso, con póster.
 - El progreso de reproducción se avisa como mucho una vez cada 10 minutos (se puede cambiar).
@@ -222,7 +226,9 @@ vacíos no se envía:
 | Usuarios | `{user}` |
 | User Data Saved | los de biblioteca, `{user}` y `{action}` |
 | Plugins | `{name}` `{version}` `{changelog}` `{detail}` (error) |
-| Tareas y subtítulos | `{name}` `{detail}`; en tareas también `{description}` `{category}` |
+| Tareas y subtítulos | `{name}` `{detail}`; en tareas también `{description}` `{category}` `{progress}` |
+| Otros plugins (Plugin Activity) | `{user}` `{text}` `{detail}`; en Watchlist y Reviews también los de biblioteca |
+| Arranque del servidor | `{version}` |
 | Registro de actividad | `{name}` `{overview}` `{type}` |
 
 Compilar y probar (dentro de docker, en la máquina de desarrollo, como el resto de plugins):

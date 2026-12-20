@@ -191,6 +191,10 @@ def run_checks():
     assert call("POST", f"/TelegramNotifications/Test/{admin}", token=token)[1] == {"Sent": True}
     assert len(proxied) == 1, "con el proxy apagado no se puede usar"
     assert call("POST", f"/TelegramNotifications/Test/{DUMMY}", token=token)[0] == 404
+
+    docker("restart", NAME)
+    wait("aviso de arranque", lambda: got("is up and running"), 180)
+    wait("api tras reiniciar", lambda: call("GET", "/Users", token=token)[0] == 200, 60)
     assert call("GET", "/TelegramNotifications/Events")[0] == 401, "la API tiene que exigir sesión"
 
     call("POST", "/Users/New", {"Name": "ana", "Password": "ana-test"}, token)
@@ -245,7 +249,7 @@ def run_checks():
         "tarea": "Task finished", "borrada": "Movie removed", "episodios agrupados": "2 episodes",
         "contraseña": "has a new password", "usuario borrado": "User deleted", "actividad": "📝",
         "instalando": "Installing Relleno", "instalado": "Installed Relleno", "reinicio": "needs a restart",
-        "desinstalado": "Uninstalled Relleno",
+        "desinstalado": "Uninstalled Relleno", "arranque": "is up and running",
     }
     end = time.time() + 30
     while time.time() < end and not all(got(t) for t in expected.values()):

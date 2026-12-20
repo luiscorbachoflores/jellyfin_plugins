@@ -8,6 +8,7 @@ using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Plugin.Watchlist.Db;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Net;
+using MediaBrowser.Model.Activity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -24,6 +25,7 @@ public class WatchlistController : ControllerBase
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
     private readonly IAuthorizationContext _authorizationContext;
+    private readonly IActivityManager _activityManager;
     private readonly ILogger<WatchlistController> _logger;
 
     public WatchlistController(
@@ -31,12 +33,14 @@ public class WatchlistController : ControllerBase
         ILibraryManager libraryManager,
         IUserManager userManager,
         IAuthorizationContext authorizationContext,
+        IActivityManager activityManager,
         ILogger<WatchlistController> logger)
     {
         _repository = repository;
         _libraryManager = libraryManager;
         _userManager = userManager;
         _authorizationContext = authorizationContext;
+        _activityManager = activityManager;
         _logger = logger;
     }
 
@@ -197,6 +201,12 @@ public class WatchlistController : ControllerBase
             return BadRequest(WatchlistRules.LimitMessage);
         }
 
+        if (outcome == AddResult.Added)
+        {
+            await LogActivityAsync("WatchlistAdded", $"{authInfo.User!.Username} ha añadido {item.Name} a su lista", authInfo.UserId, itemId, null, null)
+                .ConfigureAwait(false);
+        }
+
         return NoContent();
     }
 
@@ -210,8 +220,34 @@ public class WatchlistController : ControllerBase
             return denied;
         }
 
-        _repository.Remove(authInfo.UserId.ToString("D"), itemId.ToString("D"));
+        if (_repository.Remove(authInfo.UserId.ToString("D"), itemId.ToString("D")) && _libraryManager.GetItemById(itemId) is { } item)
+        {
+            await LogActivityAsync("WatchlistRemoved", $"{authInfo.User!.Username} ha quitado {item.Name} de su lista", authInfo.UserId, itemId, null, null)
+                .ConfigureAwait(false);
+        }
+
         return NoContent();
+    }
+
+    /// <summary>
+    /// Lo deja en el registro de actividad de Jellyfin, de donde lo puede leer cualquier plugin de avisos sin que
+    /// ninguno dependa del otro (ver docs/ACTIVIDAD.md). Si falla, la acción del usuario sigue valiendo.
+    /// </summary>
+    private async Task LogActivityAsync(string type, string name, Guid userId, Guid? itemId, string? detail, string? text)
+    {
+        try
+        {
+            await _activityManager.CreateAsync(new ActivityLog(name, type, userId)
+            {
+                ItemId = itemId?.ToString("N"),
+                ShortOverview = detail,
+                Overview = text is { Length: > 500 } ? text[..500] + "…" : text,
+            }).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "No se pudo anotar {Type} en el registro de actividad", type);
+        }
     }
 
     private bool IsEligibleForUser(Guid itemId, AuthorizationInfo authInfo)

@@ -81,6 +81,7 @@ public class LibraryWatcher : BackgroundService
         notice.SeriesImagePath = null;
         lock (_lock)
         {
+            _added.Remove(e.Item.Id);
             _deleted.Add((notice, e.Item is Episode ep ? ep.SeriesName + "|" + ep.ParentIndexNumber : null));
             _lastChange = DateTime.UtcNow;
         }
@@ -126,13 +127,18 @@ public class LibraryWatcher : BackgroundService
             {
                 var item = _library.GetItemById(id);
                 var waited = DateTime.UtcNow - since;
-                if (item is not null && waited < MaxWait && !HasMetadata(item))
+                // sin metadatos todavía, o Jellyfin aún no lo devuelve: se espera en vez de perder el aviso
+                if (waited < MaxWait && (item is null || !HasMetadata(item)))
                 {
                     continue;
                 }
 
                 _added.Remove(id);
-                if (item is not null)
+                if (item is null)
+                {
+                    _logger.LogWarning("Se ha añadido {Id}, pero Jellyfin no lo devuelve: no se avisa", id);
+                }
+                else
                 {
                     ready.Add(item);
                 }

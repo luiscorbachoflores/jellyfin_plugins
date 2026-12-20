@@ -9,6 +9,7 @@ using Jellyfin.Plugin.Blog.Db;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Net;
+using MediaBrowser.Model.Activity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -26,6 +27,7 @@ public class BlogController : ControllerBase
     private readonly IUserManager _userManager;
     private readonly IAuthorizationContext _authorizationContext;
     private readonly IApplicationPaths _appPaths;
+    private readonly IActivityManager _activityManager;
     private readonly ILogger<BlogController> _logger;
 
     public BlogController(
@@ -34,6 +36,7 @@ public class BlogController : ControllerBase
         IUserManager userManager,
         IAuthorizationContext authorizationContext,
         IApplicationPaths appPaths,
+        IActivityManager activityManager,
         ILogger<BlogController> logger)
     {
         _repository = repository;
@@ -41,6 +44,7 @@ public class BlogController : ControllerBase
         _userManager = userManager;
         _authorizationContext = authorizationContext;
         _appPaths = appPaths;
+        _activityManager = activityManager;
         _logger = logger;
     }
 
@@ -200,6 +204,12 @@ public class BlogController : ControllerBase
         }
 
         var created = _repository.CreatePost(auth.UserId.ToString("D"), validated);
+        if (created.Visibility == BlogVisibility.Public)
+        {
+            await LogActivityAsync("BlogPostPublished", $"{auth.User!.Username} ha publicado «{created.Title}» en el blog", auth.UserId, null, null, created.Title)
+                .ConfigureAwait(false);
+        }
+
         return Ok(ToDetail(created, Viewer.From(auth), new NameCache(_userManager), auth.User));
     }
 
@@ -249,7 +259,35 @@ public class BlogController : ControllerBase
             return NotFound();
         }
 
+        // solo al pasar a pública: ni los borradores ni las privadas se cuentan, ni cada edición posterior
+        if (existing.Visibility != BlogVisibility.Public && updated.Visibility == BlogVisibility.Public)
+        {
+            await LogActivityAsync("BlogPostPublished", $"{auth.User!.Username} ha publicado «{updated.Title}» en el blog", auth.UserId, null, null, updated.Title)
+                .ConfigureAwait(false);
+        }
+
         return Ok(ToDetail(updated, Viewer.From(auth), new NameCache(_userManager), auth.User));
+    }
+
+    /// <summary>
+    /// Lo deja en el registro de actividad de Jellyfin, de donde lo puede leer cualquier plugin de avisos sin que
+    /// ninguno dependa del otro (ver docs/ACTIVIDAD.md). Si falla, la acción del usuario sigue valiendo.
+    /// </summary>
+    private async Task LogActivityAsync(string type, string name, Guid userId, Guid? itemId, string? detail, string? text)
+    {
+        try
+        {
+            await _activityManager.CreateAsync(new ActivityLog(name, type, userId)
+            {
+                ItemId = itemId?.ToString("N"),
+                ShortOverview = detail,
+                Overview = text is { Length: > 500 } ? text[..500] + "…" : text,
+            }).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "No se pudo anotar {Type} en el registro de actividad", type);
+        }
     }
 
     [HttpDelete("Posts/{id:guid}")]
@@ -405,6 +443,8 @@ public class BlogController : ControllerBase
             return NotFound();
         }
 
+        await LogActivityAsync("BlogCommentAdded", $"{auth.User!.Username} ha comentado en «{target.Title}»", auth.UserId, null, target.Title, body)
+            .ConfigureAwait(false);
         return Ok(ToCommentDto(comment, Viewer.From(auth), new NameCache(_userManager)));
     }
 
