@@ -24,38 +24,38 @@ if not os.path.exists(DOTNET):
 # nombre de carpeta -> datos del manifest. Version y changelog de ESTA tanda.
 PLUGINS = {
     'Blog': dict(
-        name='Blog', guid='1660e20b-ec3d-4424-91b0-4253e12de3c2', version='1.1.1.0', category='General', icon='blog-thumb.jpg',
+        name='Blog', guid='1660e20b-ec3d-4424-91b0-4253e12de3c2', version='1.2.0.0', category='General', icon='blog-thumb.jpg',
         description='Blog de cine compartido entre los usuarios del servidor, con borradores, entradas privadas, películas mencionadas con carátulas y una imagen por entrada.',
         overview='Pantalla propia en #/blog. Cada usuario tiene sus borradores y puede publicar en privado (solo el autor y el administrador); una entrada pública ya no vuelve a privada. Se mencionan películas con @ y salen sus carátulas al final, en el orden que elige el autor. Una imagen por entrada. Comentarios, etiquetas y archivo.',
-        changelog='El blog ya no fuerza una tipografía propia (serif): usa la fuente de Jellyfin y sigue la apariencia que se configure en el servidor.'),
+        changelog='Las entradas que se publican en público y los comentarios quedan en el registro de actividad, para que un plugin de avisos (por ejemplo Telegram Notifications) pueda notificarlos. Los borradores y las privadas no se anotan.'),
     'Diary': dict(
         name='Diary', guid='5d0c2a41-7b3e-4f6d-9a18-2c4e6f8b0d13', version='1.0.1.0', category='General', icon='diary-icon.png',
         description='Diario de cine por usuario en #/diary: lo que has visto, con fecha y nota, y un resumen del año.',
         overview='Cada película que terminas de ver (o marcas como vista) se apunta sola en tu diario privado, con su fecha. Puedes cambiar la fecha, puntuar en medias estrellas, comentar, añadir películas a mano e importar lo que Jellyfin ya tenía como visto. Incluye el resumen «Tu año en la Titoteca». El administrador solo ve cuántas entradas tiene cada usuario.',
         changelog='Borrar una entrada ahora pide confirmación en pantalla (Sí, borrar o No) en vez de pulsar dos veces, muestra el error si el servidor falla quita la fila al momento y las importadas que borras ya no vuelven a aparecer al importar de nuevo.'),
     'Watchlist': dict(
-        name='Watchlist', guid='351f939b-307a-44c6-a027-3b23fa1596a3', version='1.1.0.0', category='General', icon='watchlist-icon.png',
+        name='Watchlist', guid='351f939b-307a-44c6-a027-3b23fa1596a3', version='1.2.0.0', category='General', icon='watchlist-icon.png',
         description='Lista personal «para ver» por usuario: «Mi lista» en el menú del usuario abre su propia pantalla, y botón en el menú de tres puntos de cualquier carátula o ficha.',
         overview='Lista personal para ver por usuario (distinta de Favoritos), ahora en una pantalla propia en #/watchlist con filtros, orden y «Sorpréndeme».',
-        changelog='Mi lista deja de ser una ventana emergente y pasa a ser una pantalla (#/watchlist) con filtro por películas y series, orden, duración y botón Sorpréndeme. Entrada en el menú del panel.'),
+        changelog='Añadir o quitar un título queda en el registro de actividad, para que un plugin de avisos (por ejemplo Telegram Notifications) pueda notificarlo.'),
     'AdminMessages': dict(
         name='AdminMessages', guid='31e66f0b-a8e4-4e8a-be19-cf9d3678c691', version='1.0.2.0', category='General', icon='admin-messages-icon.png',
         description='Permite al administrador dejar avisos persistentes a los usuarios, que estos ven en una bandeja la siguiente vez que entren.',
         overview='Bandeja de avisos persistentes del administrador.',
         changelog='Entrada «Mensajes a usuarios» en el menú del panel de administración.'),
     'Reviews': dict(
-        name='Reviews', guid='b7e1b6b4-6b1a-4a1a-9c1a-6f0b1e9c2d31', version='1.6.0.0', category='General', icon='reviews-icon.png',
-        description='Reviews', overview='Reviews', srcroot='~/jfp_work_reviews',
-        changelog='Si el plugin Blog 1.1 o superior está instalado, la ficha de una película muestra «Mencionada en el blog» con las entradas públicas que la citan. Actualiza SQLitePCLRaw a 2.1.14 (vulnerabilidad conocida).'),
+        name='Reviews', guid='b7e1b6b4-6b1a-4a1a-9c1a-6f0b1e9c2d31', version='1.7.0.0', category='General', icon='reviews-icon.png',
+        description='Reviews', overview='Reviews',
+        changelog='Las reseñas nuevas quedan en el registro de actividad, para que un plugin de avisos (por ejemplo Telegram Notifications) pueda notificarlas. Las anónimas se anotan sin nombre.'),
     'WeeklyPick': dict(
         name='Recomendación Semanal', guid='63a86ee3-680e-4577-8a85-a0594cd8548a', version='1.5.3.0', category='General', icon='weekly-pick-icon.png',
         description='Recomendación semanal.', overview='Recomendación semanal.',
         changelog='Entrada «Recomendación semanal» en el menú del panel de administración.'),
     'TelegramNotifications': dict(
-        name='Telegram Notifications', guid='1ffe58a6-bd7d-4c45-a662-e00a1005a1b8', version='1.0.0.0', category='Notifications', icon='telegram-notifications-icon.png',
+        name='Telegram Notifications', guid='1ffe58a6-bd7d-4c45-a662-e00a1005a1b8', version='1.1.0.0', category='Notifications', icon='telegram-notifications-icon.png',
         description='Avisos del servidor por Telegram: contenido nuevo, reproducción, usuarios, plugins y registro de actividad.',
         overview='Cada usuario de Jellyfin puede tener su bot, su chat, los avisos que quiere recibir y sus propios textos. Junta los episodios añadidos a la vez, admite proxy HTTP e importa la configuración de Telegram Notifier.',
-        changelog='Primera versión.'),
+        changelog='Avisos de JellyAsk, Watchlist, Blog y Reviews, y de arranque de Jellyfin. Si un plugin no está instalado, simplemente no llega su aviso. Arregla el progreso vacío en «Task Completed» con plantillas importadas y que un elemento recién añadido se pudiera descartar sin avisar.'),
 }
 
 root = os.getcwd()

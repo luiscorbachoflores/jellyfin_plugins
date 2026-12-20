@@ -22,6 +22,7 @@ public class ServerWatcher : IHostedService
     private readonly ISubtitleManager _subtitles;
     private readonly IServerApplicationHost _host;
     private readonly ISessionManager _sessions;
+    private readonly IHostApplicationLifetime _lifetime;
     private readonly Dispatcher _dispatcher;
     private readonly ProgressGate _progress = new();
 
@@ -30,9 +31,11 @@ public class ServerWatcher : IHostedService
         ISubtitleManager subtitles,
         IServerApplicationHost host,
         ISessionManager sessions,
+        IHostApplicationLifetime lifetime,
         Dispatcher dispatcher)
     {
         _sessions = sessions;
+        _lifetime = lifetime;
         _tasks = tasks;
         _subtitles = subtitles;
         _host = host;
@@ -45,6 +48,7 @@ public class ServerWatcher : IHostedService
         _tasks.TaskCompleted += OnTask;
         _subtitles.SubtitleDownloadFailure += OnSubtitleFailure;
         _host.HasPendingRestartChanged += OnPendingRestart;
+        _lifetime.ApplicationStarted.Register(OnStarted);
         return Task.CompletedTask;
     }
 
@@ -57,6 +61,9 @@ public class ServerWatcher : IHostedService
         return Task.CompletedTask;
     }
 
+    private void OnStarted() =>
+        _dispatcher.Publish(new Notice("server.started") { Attempts = 10 }.With("version", _host.ApplicationVersionString));
+
     private void OnTask(object? sender, TaskCompletionEventArgs e)
     {
         var result = e.Result;
@@ -68,6 +75,7 @@ public class ServerWatcher : IHostedService
             .With("name", e.Task.Name)
             .With("description", e.Task.Description)
             .With("category", e.Task.Category)
+            .With("progress", result.Status == TaskCompletionStatus.Completed ? "100" : null)
             .With("detail", detail));
     }
 

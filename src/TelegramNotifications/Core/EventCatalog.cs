@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -5,8 +6,9 @@ namespace Jellyfin.Plugin.TelegramNotifications.Core;
 
 public sealed record EventGroup(string Key, string Label);
 
-/// <summary>Group es la clave de su casilla principal, o null si el aviso va suelto. Template es el texto por defecto.</summary>
-public sealed record EventType(string Key, string? Group, string Label, string Template);
+/// <summary>Group es la clave de su casilla principal, o null si el aviso va suelto. Template es el texto por defecto.
+/// ActivityType es el tipo del registro de actividad que lo provoca, para los avisos de otros plugins.</summary>
+public sealed record EventType(string Key, string? Group, string Label, string Template, string? ActivityType = null);
 
 /// <summary>Todos los avisos posibles. Para añadir uno: una línea aquí y publicar un Notice con su clave.</summary>
 public static class EventCatalog
@@ -19,6 +21,7 @@ public static class EventCatalog
     private const string Start = "playback.start";
     private const string Progress = "playback.progress";
     private const string Stop = "playback.stop";
+    private const string Plugins = "plugin.activity";
 
     public static readonly IReadOnlyList<EventGroup> Groups = new[]
     {
@@ -27,6 +30,7 @@ public static class EventCatalog
         new EventGroup(Start, "Playback Start"),
         new EventGroup(Progress, "Playback Progress"),
         new EventGroup(Stop, "Playback Stop"),
+        new EventGroup(Plugins, "Plugin Activity"),
     };
 
     public static readonly IReadOnlyList<EventType> All = new[]
@@ -54,6 +58,14 @@ public static class EventCatalog
         new EventType("movie.stop", Stop, "Movies", "⏹ <b>{user}</b> stopped watching\n{name} ({year})\n{progress}"),
         new EventType("episode.stop", Stop, "Episodes", "⏹ <b>{user}</b> stopped watching\n{series} {code} {name}\n{progress}"),
 
+        // Otros plugins. No se les conoce: solo se lee su entrada en el registro de actividad, así que pueden faltar.
+        new EventType("jellyask.request", Plugins, "JellyAsk: title requested", "🙋 <b>{user}</b> is asking for\n{text}", "JellyAskRequest"),
+        new EventType("watchlist.added", Plugins, "Watchlist: title added", "🔖 <b>{user}</b> added to their watchlist\n{name} ({year})\n{link}", "WatchlistAdded"),
+        new EventType("watchlist.removed", Plugins, "Watchlist: title removed", "🔖 <b>{user}</b> removed from their watchlist\n{name} ({year})", "WatchlistRemoved"),
+        new EventType("blog.post", Plugins, "Blog: post published", "✍️ <b>{user}</b> published on the blog\n{text}", "BlogPostPublished"),
+        new EventType("blog.comment", Plugins, "Blog: new comment", "💬 <b>{user}</b> commented on “{detail}”\n{text}", "BlogCommentAdded"),
+        new EventType("review.added", Plugins, "Reviews: new review", "⭐ <b>{user}</b> reviewed\n{series} {code} {name}\n{detail}\n\n{text}", "ReviewAdded"),
+
         new EventType("auth.failed", null, "Authentication Failure", "🚫 <b>Failed login</b> as {user}\n{device} · {client}\n{ip}"),
         new EventType("auth.ok", null, "Authentication Success", "🔓 <b>{user}</b> logged in\n{device} · {client}\n{ip}"),
         new EventType("server.restart", null, "Pending Restart", "♻️ The server needs a restart"),
@@ -63,6 +75,7 @@ public static class EventCatalog
         new EventType("plugin.installing", null, "Plugin Installing", "📦 Installing {name} {version}"),
         new EventType("plugin.uninstalled", null, "Plugin Uninstalled", "📦 Uninstalled {name} {version}"),
         new EventType("plugin.updated", null, "Plugin Updated", "📦 Updated {name} {version}"),
+        new EventType("server.started", null, "Server Started", "🟢 Jellyfin {version} is up and running"),
         new EventType("session.started", null, "Session Start", "🔌 <b>{user}</b> opened a session\n{device} · {client}\n{ip}"),
         new EventType("subtitle.failed", null, "Subtitle Download Failure", "⚠️ Subtitles could not be downloaded\n{name}\n{detail}"),
         new EventType("task.completed", null, "Task Completed", "✅ Task finished: <b>{name}</b>\n{detail}"),
@@ -75,6 +88,9 @@ public static class EventCatalog
 
         new EventType(Activity, null, "Activity log entries", "📝 {name}\n{overview}"),
     };
+
+    public static EventType? FromActivity(string type) =>
+        All.FirstOrDefault(e => string.Equals(e.ActivityType, type, StringComparison.OrdinalIgnoreCase));
 
     public static EventType? Find(string key) => All.FirstOrDefault(e => e.Key == key);
 }

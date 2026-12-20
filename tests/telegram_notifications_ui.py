@@ -98,7 +98,7 @@ with sync_playwright() as p:
     names = pg.locator(P + "#taUser option").all_inner_texts()
     check(f"usuarios en el desplegable: {names}", "admin" in names and any("importado" in n and "no longer" in n for n in names))
     order = pg.locator(P + "#taTopics > .taTopic").evaluate_all("l => l.map(n => n.querySelector('span').textContent)")
-    check(f"avisos en orden alfabético ({len(order)})", order == sorted(order, key=str.lower) and len(order) == 23)
+    check(f"avisos en orden alfabético ({len(order)})", order == sorted(order, key=str.lower) and len(order) == 25)
     check("subtipos de progreso: solo películas y episodios",
           pg.locator(P + ".taTopic:has([data-group='playback.progress']) .taSub [data-event]").count() == 2)
     check("URL pública cargada", value("[data-config=ServerDisplayUrl]") == "ver.ejemplo")

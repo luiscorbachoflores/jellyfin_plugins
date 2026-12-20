@@ -19,6 +19,9 @@ public sealed class Notice
 
     public string? SeriesImagePath { get; set; }
 
+    /// <summary>Intentos de envío. El de arranque insiste más: tras un corte de luz la red puede tardar en volver.</summary>
+    public int Attempts { get; init; } = 3;
+
     /// <summary>Usuario que lo ha provocado.</summary>
     public Guid ActorUserId { get; set; }
 

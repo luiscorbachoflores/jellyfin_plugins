@@ -64,7 +64,7 @@ public class Dispatcher : BackgroundService
                     }
 
                     var image = to.PreferSeriesImage ? notice.SeriesImagePath ?? notice.ImagePath : notice.ImagePath;
-                    await _telegram.SendAsync(config, to, text, image, stoppingToken).ConfigureAwait(false);
+                    await _telegram.SendAsync(config, to, text, image, stoppingToken, notice.Attempts).ConfigureAwait(false);
                 }
             }
             catch (Exception e) when (e is not OperationCanceledException)

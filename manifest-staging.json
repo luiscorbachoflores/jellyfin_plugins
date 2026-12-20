@@ -8,6 +8,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.7.0.0",
+                "changelog": "Las reseñas nuevas quedan en el registro de actividad, para que un plugin de avisos (por ejemplo Telegram Notifications) pueda notificarlas. Las anónimas se anotan sin nombre.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/reviews-v1.7.0.0/Reviews_12.2.0.zip",
+                "checksum": "a4e6f8de9cd0ed89c5c56c1708439386",
+                "timestamp": "2026-12-20T15:01:44Z"
+            },
+            {
                 "version": "1.6.0.0",
                 "changelog": "Si el plugin Blog 1.1 o superior está instalado, la ficha de una película muestra «Mencionada en el blog» con las entradas públicas que la citan. Actualiza SQLitePCLRaw a 2.1.14 (vulnerabilidad conocida).",
                 "targetAbi": "12.2.0.0",
@@ -273,6 +281,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.2.0.0",
+                "changelog": "Las entradas que se publican en público y los comentarios quedan en el registro de actividad, para que un plugin de avisos (por ejemplo Telegram Notifications) pueda notificarlos. Los borradores y las privadas no se anotan.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/blog-v1.2.0.0/Blog_12.2.0.zip",
+                "checksum": "503e90c8c930ffc40f762b4ad83c15b9",
+                "timestamp": "2026-12-20T15:01:44Z"
+            },
+            {
                 "version": "1.1.1.0",
                 "changelog": "El blog ya no fuerza una tipografía propia (serif): usa la fuente de Jellyfin y sigue la apariencia que se configure en el servidor.",
                 "targetAbi": "12.2.0.0",
@@ -327,6 +343,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.2.0.0",
+                "changelog": "Añadir o quitar un título queda en el registro de actividad, para que un plugin de avisos (por ejemplo Telegram Notifications) pueda notificarlo.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/watchlist-v1.2.0.0/Watchlist_12.2.0.zip",
+                "checksum": "17c6e503c13e61c14434c8d6aff9316a",
+                "timestamp": "2026-12-20T15:01:44Z"
+            },
+            {
                 "version": "1.1.0.0",
                 "changelog": "Mi lista deja de ser una ventana emergente y pasa a ser una pantalla (#/watchlist) con filtro por películas y series, orden, duración y botón Sorpréndeme. Entrada en el menú del panel.",
                 "targetAbi": "12.2.0.0",
@@ -364,6 +388,14 @@
         "owner": "luiscorbachoflores",
         "category": "Notifications",
         "versions": [
+            {
+                "version": "1.1.0.0",
+                "changelog": "Avisos de JellyAsk, Watchlist, Blog y Reviews, y de arranque de Jellyfin. Si un plugin no está instalado, simplemente no llega su aviso. Arregla el progreso vacío en «Task Completed» con plantillas importadas y que un elemento recién añadido se pudiera descartar sin avisar.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/telegramnotifications-v1.1.0.0/TelegramNotifications_12.2.0.zip",
+                "checksum": "61121558eeb017985df1b128b93748d8",
+                "timestamp": "2026-12-20T15:01:44Z"
+            },
             {
                 "version": "1.0.0.0",
                 "changelog": "Primera versión.",
