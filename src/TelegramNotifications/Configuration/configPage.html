@@ -3,75 +3,145 @@
 <head><meta charset="utf-8"><title>Telegram Notifications</title></head>
 <body>
 <div id="TelegramNotificationsPage" data-role="page" class="page type-interior pluginConfigurationPage"
-     data-require="emby-input,emby-button,emby-checkbox,emby-select,emby-textarea">
+     data-require="emby-input,emby-button,emby-select,emby-textarea">
   <style>
-    #TelegramNotificationsPage .taRow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5em; }
-    #TelegramNotificationsPage .taRow .checkboxContainer { flex: 1 1 16em; margin-bottom: 0; }
-    #TelegramNotificationsPage .taSub { margin-left: 2.2em; }
-    #TelegramNotificationsPage .taTopic { margin-bottom: .8em; }
-    #TelegramNotificationsPage textarea { width: 100%; box-sizing: border-box; margin: .3em 0 1em; }
-    #TelegramNotificationsPage #taTest.taGood { background: #2e7d32; color: #fff; }
-    #TelegramNotificationsPage #taTest.taBad { background: #c62828; color: #fff; }
+    #TelegramNotificationsPage { --tn-accent: var(--jf-palette-primary-main, #00a4dc); --tn-line: rgba(128, 128, 128, .35); --tn-soft: rgba(128, 128, 128, .14); }
+    #TelegramNotificationsPage form { max-width: 860px; }
+    #TelegramNotificationsPage section { margin-top: 2.6em; }
+    #TelegramNotificationsPage h1 { font-size: 1.6em; font-weight: 500; margin: 0; }
+    #TelegramNotificationsPage h2 { font-size: 1.25em; font-weight: 600; margin: 0 0 .2em; }
+    #TelegramNotificationsPage .tnHint { opacity: .75; margin: 0 0 1em; max-width: 62ch; }
+    #TelegramNotificationsPage .tnTop, #TelegramNotificationsPage .tnRow { display: flex; align-items: center; gap: .8em; flex-wrap: wrap; }
+    #TelegramNotificationsPage .tnTop { justify-content: space-between; }
+    #TelegramNotificationsPage .tnFields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0 1em; }
+    #TelegramNotificationsPage .tnRow .emby-button, #TelegramNotificationsPage .tnBar .emby-button { margin: 0; }
+    #TelegramNotificationsPage label.tnTick { display: flex; align-items: center; gap: .7em; min-height: 44px; cursor: pointer; }
+    #TelegramNotificationsPage .tn { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 0; border: 2px solid rgba(140, 140, 140, .95); border-radius: 3px; background: none; cursor: pointer; flex: none; display: inline-grid; place-content: center; }
+    #TelegramNotificationsPage .tn:checked, #TelegramNotificationsPage .tn:indeterminate { background: var(--tn-accent); border-color: var(--tn-accent); }
+    #TelegramNotificationsPage .tn:checked::after { content: ""; width: 6px; height: 12px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+    #TelegramNotificationsPage .tn:indeterminate::after { content: ""; width: 12px; height: 2.5px; background: #fff; }
+    #TelegramNotificationsPage .tn:focus-visible, #TelegramNotificationsPage summary:focus-visible, #TelegramNotificationsPage .tnLink:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    #TelegramNotificationsPage details { border-top: 1px solid var(--tn-line); }
+    #TelegramNotificationsPage details:last-child { border-bottom: 1px solid var(--tn-line); }
+    #TelegramNotificationsPage summary { cursor: pointer; min-height: 52px; display: flex; align-items: center; gap: .8em; list-style: none; }
+    #TelegramNotificationsPage summary::-webkit-details-marker { display: none; }
+    #TelegramNotificationsPage summary b { flex: 1; font-weight: 600; }
+    #TelegramNotificationsPage summary::after { content: "+"; opacity: .7; font-size: 1.4em; width: .7em; text-align: center; }
+    #TelegramNotificationsPage details[open] > summary::after { content: "–"; }
+    #TelegramNotificationsPage .tnCount { opacity: .75; }
+    #TelegramNotificationsPage .tnBody { padding: 0 0 1.2em; }
+    #TelegramNotificationsPage #tnGroups .tnBody { padding-left: 36px; }
+    #TelegramNotificationsPage table { border-collapse: collapse; width: 100%; }
+    #TelegramNotificationsPage th, #TelegramNotificationsPage td { padding: 0 .5em; height: 46px; text-align: center; font-weight: 400; border-bottom: 1px solid var(--tn-soft); }
+    #TelegramNotificationsPage th:first-child { text-align: left; padding-left: 0; }
+    #TelegramNotificationsPage .tnCols { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 1.2em; }
+    #TelegramNotificationsPage .tnPeople { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .3em 1em; }
+    #TelegramNotificationsPage .tnPerson { display: flex; align-items: center; border-radius: 4px; }
+    #TelegramNotificationsPage .tnPerson label { flex: 1; min-width: 0; }
+    #TelegramNotificationsPage .tnPerson span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #TelegramNotificationsPage .tnPerson.out span { opacity: .65; text-decoration: line-through; }
+    #TelegramNotificationsPage .tnPerson.open { background: var(--tn-soft); }
+    #TelegramNotificationsPage .tnLink { font: inherit; font-size: .9em; color: inherit; opacity: .75; background: none; border: 0; padding: .7em .6em; min-height: 44px; cursor: pointer; }
+    #TelegramNotificationsPage .tnLink:hover, #TelegramNotificationsPage .tnLink.strong { opacity: 1; color: var(--tn-accent); }
+    #TelegramNotificationsPage .tnLink.strong { font-weight: 600; }
+    #TelegramNotificationsPage #tnDetail { background: var(--tn-soft); border-radius: 6px; padding: 1.1em 1.2em; margin-top: 1em; }
+    #TelegramNotificationsPage #tnPreview { white-space: pre-wrap; overflow-wrap: anywhere; background: #17212b; color: #f2f2f2; border-radius: 10px; padding: .8em 1em; margin: 0 0 1em; max-width: 420px; min-height: 3em; }
+    #TelegramNotificationsPage textarea { width: 100%; box-sizing: border-box; }
+    #TelegramNotificationsPage #tnTest.tnGood { background: #2e7d32; color: #fff; }
+    #TelegramNotificationsPage #tnTest.tnBad { background: #c62828; color: #fff; }
+    #TelegramNotificationsPage .tnBar { position: sticky; bottom: 0; z-index: 2; margin-top: 2em; padding: .9em 0; display: flex; align-items: center; justify-content: space-between; gap: 1.2em; background: var(--jf-palette-background-default, #101010); border-top: 1px solid var(--tn-line); }
+    #TelegramNotificationsPage .tnBar p { margin: 0; }
+    #TelegramNotificationsPage [hidden] { display: none !important; }
+    @media (max-width: 640px) {
+      #TelegramNotificationsPage .tnFields { grid-template-columns: 1fr; }
+      #TelegramNotificationsPage #tnGroups .tnBody { padding-left: 0; }
+      #TelegramNotificationsPage .tnPeople { grid-template-columns: 1fr 1fr; }
+      #TelegramNotificationsPage th, #TelegramNotificationsPage td { padding: 0 .2em; }
+    }
   </style>
   <div data-role="content">
     <div class="content-primary">
-      <form id="taForm" autocomplete="off">
-        <div class="sectionTitleContainer flex align-items-center">
-          <h2 class="sectionTitle">Telegram Notifications</h2>
-          <a is="emby-linkbutton" class="raised button-alt headerHelpButton" target="_blank" rel="noopener"
-             href="https://github.com/luiscorbachoflores/jellyfin_plugins#telegram-notifications">Help</a>
+      <form id="tnForm" autocomplete="off">
+        <div class="tnTop">
+          <h1>Telegram Notifications</h1>
+          <div class="tnRow">
+            <a is="emby-linkbutton" class="emby-button tnLink" target="_blank" rel="noopener"
+               href="https://github.com/luiscorbachoflores/jellyfin_plugins#telegram-notifications">Help</a>
+            <label class="tnTick"><input class="tn" type="checkbox" data-config="Enabled">On</label>
+          </div>
         </div>
 
-        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-config="Enabled"><span>Enable plugin</span></label>
-        <div class="inputContainer">
-          <input is="emby-input" type="text" data-config="ServerUrl" label="Server URL">
-          <div class="fieldDescription">Address of this server, used for the links in the messages.</div>
+        <section>
+          <h2>Where</h2>
+          <p class="tnHint">The bot that writes to you, and the chat where it does it.</p>
+          <div class="tnFields">
+            <div class="inputContainer"><input is="emby-input" type="password" autocomplete="new-password" data-config="BotToken" label="Bot token"></div>
+            <div class="inputContainer"><input is="emby-input" type="text" data-config="ChatId" label="Chat ID"></div>
+            <div class="inputContainer"><input is="emby-input" type="text" data-config="ThreadId" label="Thread (optional)"></div>
+          </div>
+          <div class="tnRow">
+            <button is="emby-button" type="button" id="tnTest" class="raised"><span>Save and send a test</span></button>
+            <label class="tnTick"><input class="tn" type="checkbox" data-config="Silent">Without sound</label>
+          </div>
+        </section>
+
+        <section>
+          <h2>What</h2>
+          <p class="tnHint">Applies to everyone. Tick a whole group, or open it to choose one by one.</p>
+          <div class="tnRow" style="margin-bottom:.8em">
+            <button is="emby-button" type="button" class="raised" data-all="1"><span>Everything</span></button>
+            <button is="emby-button" type="button" class="raised" data-all=""><span>Nothing</span></button>
+          </div>
+          <div id="tnGroups"></div>
+        </section>
+
+        <section>
+          <h2>Who</h2>
+          <p class="tnHint">Everyone counts, and new users join by themselves. Untick someone to give them free rein: what they do is not notified.</p>
+          <div class="tnRow" style="margin-bottom:.5em;align-items:flex-end">
+            <div class="inputContainer" style="margin:0"><input is="emby-input" type="text" id="tnFind" label="Find a user"></div>
+            <button type="button" class="tnLink strong" id="tnEveryone">Tick everyone</button>
+          </div>
+          <div id="tnPeople" class="tnPeople"></div>
+          <div id="tnDetail" hidden></div>
+        </section>
+
+        <section>
+          <details><summary><b>Message texts</b></summary><div class="tnBody">
+            <div class="selectContainer"><select is="emby-select" id="tnWhich" label="Message"></select></div>
+            <textarea is="emby-textarea" id="tnText" class="emby-textarea" rows="5" aria-label="Text of the message"></textarea>
+            <p class="tnHint" id="tnFields"></p>
+            <div id="tnPreview" aria-label="Preview"></div>
+            <button is="emby-button" type="button" id="tnReset" class="raised"><span>Reset this text</span></button>
+          </div></details>
+          <details><summary><b>Server address and proxy</b></summary><div class="tnBody">
+            <div class="inputContainer"><input is="emby-input" type="text" data-config="ServerDisplayUrl" label="Public address, for the links in the messages">
+              <div class="fieldDescription">http:// is added when there is no protocol.</div></div>
+            <div class="inputContainer"><input is="emby-input" type="text" data-config="ServerUrl" label="Server address, if there is no public one"></div>
+            <label class="tnTick"><input class="tn" type="checkbox" data-config="ProxyEnabled">Use an HTTP proxy to reach Telegram</label>
+            <div class="tnFields">
+              <div class="inputContainer"><input is="emby-input" type="text" data-config="ProxyHost" label="Proxy host"></div>
+              <div class="inputContainer"><input is="emby-input" type="number" min="1" max="65535" data-config="ProxyPort" label="Port"></div>
+            </div>
+            <div class="tnFields">
+              <div class="inputContainer"><input is="emby-input" type="text" autocomplete="off" data-config="ProxyUsername" label="Proxy username"></div>
+              <div class="inputContainer"><input is="emby-input" type="password" autocomplete="new-password" data-config="ProxyPassword" label="Password"></div>
+            </div>
+          </div></details>
+          <details><summary><b>More options</b></summary><div class="tnBody">
+            <label class="tnTick"><input class="tn" type="checkbox" data-config="PreferSeriesImage">Use the series image for episodes</label>
+            <div class="inputContainer"><input is="emby-input" type="number" min="5" data-config="LibraryDelaySeconds" label="Seconds to wait before announcing new content"></div>
+            <div class="inputContainer"><input is="emby-input" type="number" min="0" data-config="ProgressMinutes" label="Minutes between playback progress messages"></div>
+            <div class="inputContainer"><input is="emby-input" type="text" data-config="ActivityTypes" label="Activity log types to forward">
+              <div class="fieldDescription">Separated by commas, * allowed at the end. For example: UserPasswordChanged, VideoPlayback*</div></div>
+            <button is="emby-button" type="button" id="tnImport" class="raised"><span>Import from Telegram Notifier</span></button>
+          </div></details>
+        </section>
+
+        <div class="tnBar">
+          <p id="tnSummary" aria-live="polite"></p>
+          <button is="emby-button" type="submit" class="raised button-submit"><span>Save</span></button>
         </div>
-        <div class="inputContainer">
-          <input is="emby-input" type="text" data-config="ServerDisplayUrl" label="Server Display URL (optional)">
-          <div class="fieldDescription">If set, messages link here instead. http:// is added when there is no protocol.</div>
-        </div>
-
-        <div class="selectContainer"><select is="emby-select" id="taUser" label="User to configure"></select></div>
-
-        <h3>HTTP proxy (all users)</h3>
-        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-config="ProxyEnabled"><span>Use a proxy to reach Telegram</span></label>
-        <div class="inputContainer"><input is="emby-input" type="text" data-config="ProxyHost" label="Host"></div>
-        <div class="inputContainer"><input is="emby-input" type="number" min="1" max="65535" data-config="ProxyPort" label="Port"></div>
-        <div class="inputContainer"><input is="emby-input" type="text" autocomplete="off" data-config="ProxyUsername" label="Username"></div>
-        <div class="inputContainer"><input is="emby-input" type="password" autocomplete="new-password" data-config="ProxyPassword" label="Password"></div>
-
-        <h3>Telegram bot of <span class="taUserName"></span></h3>
-        <div class="inputContainer"><input is="emby-input" type="password" autocomplete="new-password" data-user="BotToken" label="Bot token"></div>
-        <div class="inputContainer"><input is="emby-input" type="text" data-user="ChatId" label="Chat ID"></div>
-        <div class="inputContainer"><input is="emby-input" type="text" data-user="ThreadId" label="Thread ID (optional)"></div>
-        <button is="emby-button" type="button" id="taTest" class="raised"><span>Save and send a test message</span></button>
-
-        <h3>Options of <span class="taUserName"></span></h3>
-        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-user="Enabled"><span>Enable notifications for this user</span></label>
-        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-user="Silent"><span>Send without sound</span></label>
-        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-user="SkipOwnActivity"><span>Skip this user's own activity</span></label>
-        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-user="PreferSeriesImage"><span>Use the series image for episodes</span></label>
-
-        <h3>Notifications for <span class="taUserName"></span></h3>
-        <div id="taTopics"></div>
-
-        <h3>Extras</h3>
-        <div id="taActivity"></div>
-        <div class="inputContainer">
-          <input is="emby-input" type="text" data-config="ActivityTypes" label="Activity log types to forward (all users)">
-          <div class="fieldDescription">Separated by commas, * allowed at the end. For example: UserPasswordChanged, VideoPlayback*</div>
-        </div>
-        <div class="inputContainer">
-          <input is="emby-input" type="number" min="5" data-config="LibraryDelaySeconds" label="Seconds to wait for the library to settle (all users)">
-        </div>
-        <div class="inputContainer">
-          <input is="emby-input" type="number" min="0" data-config="ProgressMinutes" label="Minutes between Playback Progress messages (all users)">
-        </div>
-        <button is="emby-button" type="button" id="taImport" class="raised"><span>Import from Telegram Notifier</span></button>
-
-        <br><br>
-        <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
       </form>
     </div>
   </div>
@@ -79,7 +149,8 @@
   (function () {
     var page = document.querySelector('#TelegramNotificationsPage');
     var pluginId = '1ffe58a6-bd7d-4c45-a662-e00a1005a1b8';
-    var catalog = null, config = null, current = null;
+    var events = null, config = null, users = [];
+    var on = {}, out = {}, own = {}, texts = {}, open = null;   // general, carta blanca, listas propias, textos, usuario abierto
 
     function one(selector) { return page.querySelector(selector); }
     function all(selector) { return Array.from(page.querySelectorAll(selector)); }
@@ -89,182 +160,247 @@
       node.textContent = text;
       return node.innerHTML.replace(/"/g, '&quot;');
     }
+    function setOf(list) { var r = {}; (list || []).forEach(function (k) { r[k] = true; }); return r; }
+    function eventOf(key) { return events.find(function (e) { return e.Key === key; }); }
+    function unique(list) { return list.filter(function (x, i) { return list.indexOf(x) === i; }); }
+    function longName(e) { return e.Section + ': ' + (e.Column ? e.Column + ' · ' : '') + e.Label; }
 
-    // ---- lista de avisos: se dibuja una vez y se rellena al cambiar de usuario
+    // ---- avisos generales: se dibujan una vez
 
-    function checkbox(kind, key, label) {
-      return '<label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" data-' + kind + '="' + key + '"><span>'
-        + escape(label) + '</span></label>';
+    function tick(e, label) { return '<input class="tn" type="checkbox" data-event="' + e.Key + '" aria-label="' + escape(label) + '">'; }
+    function master(list, label) {
+      return '<input class="tn" type="checkbox" data-many="' + list.map(function (e) { return e.Key; }).join(' ') + '" aria-label="' + escape(label) + '">';
     }
 
-    function eventRow(event, indented) {
-      return '<div class="' + (indented ? 'taSub' : 'taTopic') + '"><div class="taRow">' + checkbox('event', event.Key, event.Label)
-        + '<button is="emby-button" type="button" class="raised" data-edit="' + event.Key + '"><span>Edit template</span></button>'
-        + '<button is="emby-button" type="button" class="raised" data-reset="' + event.Key + '"><span>Reset template</span></button></div>'
-        + '<textarea is="emby-textarea" class="emby-textarea" rows="6" hidden data-template="' + event.Key + '" aria-label="'
-        + escape(event.Label) + ' template"></textarea></div>';
+    function table(list) {
+      var columns = unique(list.map(function (e) { return e.Column; })), rows = unique(list.map(function (e) { return e.Label; }));
+      function line(head, cells, last) { return '<tr><th scope="row">' + escape(head) + '</th>' + cells.join('') + '<td>' + last + '</td></tr>'; }
+      return '<table><thead><tr><th></th>' + columns.map(function (c) { return '<th scope="col">' + escape(c) + '</th>'; }).join('') + '<th scope="col">All</th></tr></thead><tbody>'
+        + rows.map(function (r) {
+          var mine = list.filter(function (e) { return e.Label === r; });
+          return line(r, columns.map(function (c) {
+            return '<td>' + tick(mine.find(function (e) { return e.Column === c; }), r + ', ' + c) + '</td>';
+          }), master(mine, 'All ' + r));
+        }).join('')
+        + line('All', columns.map(function (c) {
+          return '<td>' + master(list.filter(function (e) { return e.Column === c; }), 'All ' + c) + '</td>';
+        }), master(list, 'All')) + '</tbody></table>';
     }
 
     function draw() {
-      var topics = catalog.Groups.map(function (group) {
-        var members = catalog.Events.filter(function (e) { return e.Group === group.Key; });
-        return {
-          label: group.Label,
-          html: '<div class="taTopic">' + checkbox('group', group.Key, group.Label)
-            + members.map(function (e) { return eventRow(e, true); }).join('') + '</div>'
-        };
-      });
-      catalog.Events.forEach(function (e) {
-        if (!e.Group && e.Key !== 'activity') { topics.push({ label: e.Label, html: eventRow(e, false) }); }
-      });
-      topics.sort(function (a, b) { return a.label.localeCompare(b.label, 'en'); });
-      one('#taTopics').innerHTML = topics.map(function (t) { return t.html; }).join('');
-      one('#taActivity').innerHTML = eventRow(eventOf('activity'), false);
-    }
-
-    function eventOf(key) { return catalog.Events.find(function (e) { return e.Key === key; }); }
-
-    // ---- usuario elegido
-
-    function blank(id, name) {
-      return {
-        UserId: id, Name: name, Enabled: true, BotToken: '', ChatId: '', ThreadId: '', Silent: false,
-        SkipOwnActivity: false, PreferSeriesImage: false, Groups: [], Events: [], Templates: []
-      };
-    }
-
-    function fillUsers(users) {
-      var known = users.map(function (u) { return { id: plain(u.Id), name: u.Name, label: u.Name }; });
-      config.Recipients.forEach(function (r) {
-        if (!known.some(function (u) { return u.id === plain(r.UserId); })) {
-          known.push({ id: plain(r.UserId), name: r.Name, label: (r.Name || r.UserId) + ' (no longer in Jellyfin)' });
-        }
-      });
-      var select = one('#taUser'), before = select.value;
-      select.innerHTML = known.map(function (u) {
-        return '<option value="' + escape(u.id) + '" data-name="' + escape(u.name) + '">' + escape(u.label) + '</option>';
+      one('#tnGroups').innerHTML = unique(events.map(function (e) { return e.Section; })).map(function (section) {
+        var list = events.filter(function (e) { return e.Section === section; });
+        return '<details data-section="' + escape(section) + '"><summary>' + master(list, 'All ' + section) + '<b>' + escape(section) + '</b><span class="tnCount"></span></summary><div class="tnBody">'
+          + (list[0].Column ? table(list) : '<div class="tnCols">' + list.map(function (e) {
+            return '<label class="tnTick">' + tick(e, e.Label) + escape(e.Label) + '</label>';
+          }).join('') + '</div>') + '</div></details>';
       }).join('');
-      if (known.some(function (u) { return u.id === before; })) { select.value = before; }
+      one('#tnWhich').innerHTML = events.map(function (e) { return '<option value="' + e.Key + '">' + escape(longName(e)) + '</option>'; }).join('');
     }
 
-    function showUser() {
-      var select = one('#taUser'), option = select.options[select.selectedIndex];
-      current = config.Recipients.find(function (r) { return plain(r.UserId) === select.value; }) || blank(select.value, option.dataset.name);
-      current.Name = option.dataset.name;
-      all('.taUserName').forEach(function (n) { n.textContent = current.Name; });
-      write('user', current);
-      all('[data-group]').forEach(function (n) { n.checked = current.Groups.indexOf(n.dataset.group) >= 0; });
-      all('[data-event]').forEach(function (n) { n.checked = current.Events.indexOf(n.dataset.event) >= 0; });
-      all('[data-template]').forEach(function (n) {
-        var own = current.Templates.find(function (t) { return t.Key === n.dataset.template; });
-        n.value = own ? own.Text : eventOf(n.dataset.template).Template;
-        n.hidden = true;
+    // ---- usuarios
+
+    function drawPeople() {
+      var find = one('#tnFind').value.trim().toLowerCase();
+      one('#tnPeople').innerHTML = users.filter(function (u) { return u.name.toLowerCase().indexOf(find) >= 0; }).map(function (u) {
+        var name = escape(u.name);
+        return '<div class="tnPerson' + (out[u.id] ? ' out' : '') + (open === u.id ? ' open' : '') + '"><label class="tnTick"><input class="tn" type="checkbox" data-person="' + u.id + '"'
+          + (out[u.id] ? '' : ' checked') + '><span title="' + name + '">' + name + '</span></label>'
+          + (out[u.id] ? '' : '<button type="button" class="tnLink' + (own[u.id] ? ' strong' : '') + '" data-adjust="' + u.id + '" aria-expanded="' + (open === u.id) + '" aria-label="'
+            + (own[u.id] ? 'Custom list of ' : 'Adjust ') + name + '">' + (own[u.id] ? 'Custom' : 'Adjust') + '</button>') + '</div>';
+      }).join('');
+
+      var box = one('#tnDetail'), user = users.find(function (u) { return u.id === open; });
+      box.hidden = !user;
+      if (!user) { open = null; box.innerHTML = ''; return; }
+      var list = own[open] || on;
+      box.innerHTML = '<h2>Only for ' + escape(user.name) + '</h2><p class="tnHint">'
+        + (own[open] ? 'This user has their own list. Changes in “What” do not affect it.' : 'Same as everyone. Change anything and this user gets their own list.') + '</p><div class="tnCols">'
+        + events.filter(function (e) { return e.Personal; }).map(function (e) {
+          return '<label class="tnTick"><input class="tn" type="checkbox" data-own="' + e.Key + '"' + (list[e.Key] ? ' checked' : '') + '>'
+            + escape(e.Column ? e.Column + ' · ' + e.Label : e.Label) + '</label>';
+        }).join('') + '</div><div class="tnRow">' + (own[open] ? '<button type="button" class="tnLink strong" data-same="1">Same as everyone</button>' : '')
+        + '<button type="button" class="tnLink strong" data-close="1">Close</button></div>';
+    }
+
+    function refresh() {
+      all('[data-event]').forEach(function (n) { n.checked = !!on[n.dataset.event]; });
+      all('[data-many]').forEach(function (n) {
+        var keys = n.dataset.many.split(' '), count = keys.filter(function (k) { return on[k]; }).length;
+        n.checked = count === keys.length;
+        n.indeterminate = count > 0 && count < keys.length;
+      });
+      all('[data-section]').forEach(function (n) {
+        var keys = n.querySelector('summary [data-many]').dataset.many.split(' '), count = keys.filter(function (k) { return on[k]; }).length;
+        n.querySelector('.tnCount').textContent = count === keys.length ? 'All ' + count : count ? count + ' of ' + keys.length : 'None';
+      });
+      var total = events.filter(function (e) { return on[e.Key]; }).length;
+      var included = users.filter(function (u) { return !out[u.id]; }), custom = included.filter(function (u) { return own[u.id]; }).length;
+      one('#tnSummary').innerHTML = 'You get <b>' + total + ' of ' + events.length + '</b> notifications about <b>'
+        + (included.length === users.length ? 'everyone' : included.length + ' of ' + users.length + ' users') + '</b>' + (custom ? ', ' + custom + ' with their own list' : '') + '.';
+    }
+
+    // ---- textos, con la vista previa que hace el servidor
+
+    var previewTimer = null, previewTurn = 0;
+
+    function preview() {
+      var key = one('#tnWhich').value, turn = ++previewTurn;
+      ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('TelegramNotifications/Preview'), contentType: 'application/json', dataType: 'json',
+        data: JSON.stringify({ Key: key, Text: one('#tnText').value }) }).then(function (answer) {
+        if (turn !== previewTurn) { return; }
+        // todo como texto; solo se recuperan las etiquetas sencillas de Telegram
+        one('#tnPreview').innerHTML = escape(new DOMParser().parseFromString(answer.Html.replace(/<(\/?)(b|i|u|s|code)>/g, '\u0001$1$2\u0002').replace(/</g, '&lt;'), 'text/html').body.textContent)
+          .replace(/\u0001(\/?)(b|i|u|s|code)\u0002/g, '<$1$2>');
       });
     }
 
-    // ---- de la página al objeto y al revés
-
-    function write(kind, source) {
-      all('[data-' + kind + ']').forEach(function (n) {
-        var value = source[n.dataset[kind]];
-        if (n.type === 'checkbox') { n.checked = !!value; } else { n.value = value === null || value === undefined ? '' : value; }
-      });
+    function showText() {
+      var e = eventOf(one('#tnWhich').value);
+      one('#tnText').value = texts[e.Key] || e.Template;
+      one('#tnFields').textContent = e.Fields.length ? 'You can use: ' + e.Fields.map(function (f) { return '{' + f + '}'; }).join(' ') + '. More in Help.' : '';
+      preview();
     }
 
-    function read(kind, target) {
-      all('[data-' + kind + ']').forEach(function (n) {
-        var key = n.dataset[kind];
-        if (n.type === 'checkbox') {
-          target[key] = n.checked;
-        } else if (n.type === 'number') {
-          var number = parseInt(n.value, 10);
-          if (!isNaN(number)) { target[key] = number; }
-        } else {
-          target[key] = n.value.trim();
-        }
-      });
+    function keepText() {
+      var e = eventOf(one('#tnWhich').value), text = one('#tnText').value;
+      if (text.trim() && text !== e.Template) { texts[e.Key] = text; } else { delete texts[e.Key]; }
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(preview, 300);
     }
 
-    function marked(kind) {
-      return all('[data-' + kind + ']').filter(function (n) { return n.checked; }).map(function (n) { return n.dataset[kind]; });
-    }
-
-    function collect() {
-      read('config', config);
-      read('user', current);
-      current.Groups = marked('group');
-      current.Events = marked('event');
-      current.Templates = all('[data-template]').filter(function (n) {
-        return n.value.trim() && n.value !== eventOf(n.dataset.template).Template;
-      }).map(function (n) { return { Key: n.dataset.template, Text: n.value }; });
-
-      // un usuario que solo se ha mirado no se guarda
-      var untouched = JSON.stringify(current) === JSON.stringify(blank(current.UserId, current.Name));
-      if (!untouched && config.Recipients.indexOf(current) < 0) { config.Recipients.push(current); }
-    }
-
-    function save() {
-      collect();
-      return ApiClient.updatePluginConfiguration(pluginId, config);
-    }
+    // ---- cargar y guardar
 
     function load() {
       return Promise.all([
         ApiClient.getPluginConfiguration(pluginId),
         ApiClient.getUsers(),
-        catalog || ApiClient.getJSON(ApiClient.getUrl('TelegramNotifications/Events'))
+        events || ApiClient.getJSON(ApiClient.getUrl('TelegramNotifications/Events'))
       ]).then(function (loaded) {
         config = loaded[0];
-        if (!catalog) { catalog = loaded[2]; draw(); }
-        write('config', config);
-        fillUsers(loaded[1]);
-        showUser();
+        users = loaded[1].map(function (u) { return { id: plain(u.Id), name: u.Name }; });
+        if (!events) { events = loaded[2]; draw(); }
+        all('[data-config]').forEach(function (n) {
+          var value = config[n.dataset.config];
+          if (n.type === 'checkbox') { n.checked = !!value; } else { n.value = value === null || value === undefined ? '' : value; }
+        });
+        on = setOf(config.Events);
+        out = setOf((config.ExcludedUserIds || []).map(plain));
+        own = {};
+        (config.UserRules || []).forEach(function (r) { own[plain(r.UserId)] = setOf(r.Events); });
+        texts = {};
+        (config.Templates || []).forEach(function (t) { texts[t.Key] = t.Text; });
+        open = null;
+        drawPeople();
+        refresh();
+        showText();
       });
+    }
+
+    function save() {
+      all('[data-config]').forEach(function (n) {
+        var key = n.dataset.config;
+        if (n.type === 'checkbox') {
+          config[key] = n.checked;
+        } else if (n.type === 'number') {
+          var number = parseInt(n.value, 10);
+          if (!isNaN(number)) { config[key] = number; }
+        } else {
+          config[key] = n.value.trim();
+        }
+      });
+      function keys(map) { return events.filter(function (e) { return map[e.Key]; }).map(function (e) { return e.Key; }); }
+      var known = users.map(function (u) { return u.id; });   // lo de usuarios ya borrados no se arrastra
+      config.Events = keys(on);
+      config.ExcludedUserIds = known.filter(function (id) { return out[id]; });
+      config.UserRules = known.filter(function (id) { return own[id]; }).map(function (id) { return { UserId: id, Events: keys(own[id]) }; });
+      config.Templates = Object.keys(texts).map(function (k) { return { Key: k, Text: texts[k] }; });
+      return ApiClient.updatePluginConfiguration(pluginId, config);
     }
 
     function post(path) {
       return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('TelegramNotifications/' + path), dataType: 'json' });
     }
 
-    // ---- botones
+    // ---- acciones
 
     page.addEventListener('pageshow', function () {
       Dashboard.showLoadingMsg();
       load().finally(function () { Dashboard.hideLoadingMsg(); });
     });
 
-    one('#taUser').addEventListener('change', function () {
-      collect();
-      showUser();
+    one('#tnForm').addEventListener('change', function (ev) {
+      var data = ev.target.dataset, checked = ev.target.checked;
+      if (data.event) {
+        on[data.event] = checked;
+      } else if (data.many) {
+        data.many.split(' ').forEach(function (k) { on[k] = checked; });
+      } else if (data.person) {
+        out[data.person] = !checked;
+        if (!checked && open === data.person) { open = null; }
+        drawPeople();
+        one('[data-person="' + data.person + '"]').focus();
+      } else if (data.own) {
+        if (!own[open]) { own[open] = Object.assign({}, on); }
+        own[open][data.own] = checked;
+        drawPeople();
+        one('[data-own="' + data.own + '"]').focus();
+      } else {
+        return;
+      }
+      if (open && !own[open]) { drawPeople(); }
+      refresh();
     });
 
-    one('#taForm').addEventListener('click', function (ev) {
-      var button = ev.target.closest('[data-edit],[data-reset]');
+    one('#tnForm').addEventListener('click', function (ev) {
+      var button = ev.target.closest('button');
       if (!button) { return; }
-      var key = button.dataset.edit || button.dataset.reset;
-      var text = one('[data-template="' + key + '"]');
-      if (button.dataset.edit) { text.hidden = !text.hidden; } else { text.value = eventOf(key).Template; }
+      var data = button.dataset;
+      if (data.all !== undefined) {
+        events.forEach(function (e) { on[e.Key] = !!data.all; });
+      } else if (data.adjust) {
+        open = open === data.adjust ? null : data.adjust;
+      } else if (data.same) {
+        delete own[open];
+      } else if (data.close) {
+        open = null;
+      } else if (button.id === 'tnEveryone') {
+        out = {};
+      } else {
+        return;
+      }
+      drawPeople();
+      refresh();
+      if (data.adjust && open) { one('#tnDetail').scrollIntoView({ block: 'nearest' }); }
     });
 
-    one('#taTest').addEventListener('click', function () {
+    one('#tnFind').addEventListener('input', drawPeople);
+    one('#tnFind').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); } });
+    one('#tnWhich').addEventListener('change', showText);
+    one('#tnText').addEventListener('input', keepText);
+    one('#tnReset').addEventListener('click', function () { delete texts[one('#tnWhich').value]; showText(); });
+
+    one('#tnTest').addEventListener('click', function () {
       var button = this;
       button.disabled = true;
-      save().then(function () { return post('Test/' + current.UserId); })
+      save().then(function () { return post('Test'); })
         .then(function (answer) { return answer.Sent; }, function () { return false; })
         .then(function (sent) {
           button.disabled = false;
-          button.classList.add(sent ? 'taGood' : 'taBad');
-          setTimeout(function () { button.classList.remove('taGood', 'taBad'); }, 2000);
+          button.classList.add(sent ? 'tnGood' : 'tnBad');
+          setTimeout(function () { button.classList.remove('tnGood', 'tnBad'); }, 2000);
         });
     });
 
-    one('#taImport').addEventListener('click', function () {
+    one('#tnImport').addEventListener('click', function () {
       save().then(function () { return post('Import'); }).then(function (answer) {
-        return load().then(function () { Dashboard.alert('Users imported: ' + answer.Imported); });
+        return load().then(function () {
+          Dashboard.alert(answer.Imported ? 'Bot, notifications and texts imported.' : 'You already have a bot here, so only missing addresses and proxy were imported.');
+        });
       }).catch(function () { Dashboard.alert('The Telegram Notifier settings could not be imported.'); });
     });
 
-    one('#taForm').addEventListener('submit', function (ev) {
+    one('#tnForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
       Dashboard.showLoadingMsg();
       save().then(Dashboard.processPluginConfigurationUpdateResult, function () {

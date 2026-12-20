@@ -34,10 +34,10 @@ PLUGINS = {
         overview='Cada película que terminas de ver (o marcas como vista) se apunta sola en tu diario privado, con su fecha. Puedes cambiar la fecha, puntuar en medias estrellas, comentar, añadir películas a mano e importar lo que Jellyfin ya tenía como visto. Incluye el resumen «Tu año en la Titoteca». El administrador solo ve cuántas entradas tiene cada usuario.',
         changelog='Borrar una entrada ahora pide confirmación en pantalla (Sí, borrar o No) en vez de pulsar dos veces, muestra el error si el servidor falla quita la fila al momento y las importadas que borras ya no vuelven a aparecer al importar de nuevo.'),
     'Watchlist': dict(
-        name='Watchlist', guid='351f939b-307a-44c6-a027-3b23fa1596a3', version='1.2.0.0', category='General', icon='watchlist-icon.png',
+        name='Watchlist', guid='351f939b-307a-44c6-a027-3b23fa1596a3', version='1.3.0.0', category='General', icon='watchlist-icon.png',
         description='Lista personal «para ver» por usuario: «Mi lista» en el menú del usuario abre su propia pantalla, y botón en el menú de tres puntos de cualquier carátula o ficha.',
         overview='Lista personal para ver por usuario (distinta de Favoritos), ahora en una pantalla propia en #/watchlist con filtros, orden y «Sorpréndeme».',
-        changelog='Añadir o quitar un título queda en el registro de actividad, para que un plugin de avisos (por ejemplo Telegram Notifications) pueda notificarlo.'),
+        changelog='Botón de marcador en la ficha de películas y series para añadir o quitar de Mi lista. Ocupa el sitio del botón de tráiler, que se oculta. La línea de «Mi lista» en los ajustes del usuario ocupa todo el ancho, como las demás.'),
     'AdminMessages': dict(
         name='AdminMessages', guid='31e66f0b-a8e4-4e8a-be19-cf9d3678c691', version='1.0.2.0', category='General', icon='admin-messages-icon.png',
         description='Permite al administrador dejar avisos persistentes a los usuarios, que estos ven en una bandeja la siguiente vez que entren.',
@@ -52,10 +52,10 @@ PLUGINS = {
         description='Recomendación semanal.', overview='Recomendación semanal.',
         changelog='Entrada «Recomendación semanal» en el menú del panel de administración.'),
     'TelegramNotifications': dict(
-        name='Telegram Notifications', guid='1ffe58a6-bd7d-4c45-a662-e00a1005a1b8', version='1.1.0.0', category='Notifications', icon='telegram-notifications-icon.png',
+        name='Telegram Notifications', guid='1ffe58a6-bd7d-4c45-a662-e00a1005a1b8', version='2.0.0.0', category='Notifications', icon='telegram-notifications-icon.png',
         description='Avisos del servidor por Telegram: contenido nuevo, reproducción, usuarios, plugins y registro de actividad.',
-        overview='Cada usuario de Jellyfin puede tener su bot, su chat, los avisos que quiere recibir y sus propios textos. Junta los episodios añadidos a la vez, admite proxy HTTP e importa la configuración de Telegram Notifier.',
-        changelog='Avisos de JellyAsk, Watchlist, Blog y Reviews, y de arranque de Jellyfin. Si un plugin no está instalado, simplemente no llega su aviso. Arregla el progreso vacío en «Task Completed» con plantillas importadas y que un elemento recién añadido se pudiera descartar sin avisar.'),
+        overview='Eliges qué se avisa en general, de quién (todos por defecto, con las excepciones que quieras) y, si hace falta, una lista propia para cada usuario. Textos editables con vista previa, proxy HTTP e importación desde Telegram Notifier.',
+        changelog='Página de ajustes nueva, más corta: dónde, qué y de quién. Un solo bot, avisos generales para todos, usuarios con carta blanca y listas propias por usuario. Vista previa de los textos. La configuración de la 1.x se convierte sola; si había varios bots, se queda el primero activo.'),
 }
 
 root = os.getcwd()
@@ -105,7 +105,7 @@ for folder in sys.argv[1:]:
                       'owner': 'luiscorbachoflores', 'category': spec['category'], 'versions': [],
                       'imageUrl': 'https://raw.githubusercontent.com/%s/main/docs/img/plugins/%s' % (REPO, spec['icon'])}
             manifest.append(plugin)
-        elif folder in ('Blog', 'Watchlist'):
+        elif folder in ('Blog', 'Watchlist', 'TelegramNotifications'):
             plugin['description'] = spec['description']
             plugin['overview'] = spec['overview']
             plugin['imageUrl'] = 'https://raw.githubusercontent.com/%s/main/docs/img/plugins/%s' % (REPO, spec['icon'])

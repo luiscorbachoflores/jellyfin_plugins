@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Linq;
 using System.Net.Mime;
@@ -29,25 +28,29 @@ public class TelegramNotificationsController : ControllerBase
     }
 
     [HttpGet("Events")]
-    public ActionResult GetEvents() => Ok(new { EventCatalog.Groups, Events = EventCatalog.All });
+    public ActionResult GetEvents() => Ok(EventCatalog.All.Select(e => new
+    {
+        e.Key, e.Section, e.Column, e.Label, e.Template, e.Personal, Fields = Samples.Fields(e.Key),
+    }));
 
-    /// <summary>Manda un mensaje de prueba con la configuración ya guardada de un usuario.</summary>
-    [HttpPost("Test/{userId:guid}")]
-    public async Task<ActionResult> Test(Guid userId, CancellationToken ct)
+    /// <summary>Manda un mensaje de prueba con la configuración ya guardada.</summary>
+    [HttpPost("Test")]
+    public async Task<ActionResult> Test(CancellationToken ct)
     {
         var config = Plugin.Instance!.Configuration;
-        var to = config.Recipients.FirstOrDefault(r => r.IsUser(userId));
-        if (to is null)
-        {
-            return NotFound();
-        }
-
-        var ok = await _telegram.SendAsync(config, to, "✅ Telegram Notifications test message", null, ct)
+        var ok = await _telegram.SendAsync(config, "✅ Telegram Notifications test message", null, ct)
             .ConfigureAwait(false);
         return Ok(new { Sent = ok });
     }
 
-    /// <summary>Trae de Telegram Notifier los usuarios que falten, el proxy y las direcciones del servidor.</summary>
+    /// <summary>Cómo quedaría un texto, con datos de ejemplo.</summary>
+    [HttpPost("Preview")]
+    public ActionResult Preview([FromBody] TemplateOverride template) =>
+        EventCatalog.Find(template.Key) is null
+            ? NotFound()
+            : Ok(new { Html = Renderer.Render(template.Text, Samples.For(template.Key).Fields) });
+
+    /// <summary>Trae de Telegram Notifier el bot con sus avisos y textos, el proxy y las direcciones, sin pisar lo que ya haya.</summary>
     [HttpPost("Import")]
     public ActionResult Import()
     {

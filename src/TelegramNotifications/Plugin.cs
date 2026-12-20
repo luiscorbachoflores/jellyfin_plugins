@@ -14,6 +14,10 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         : base(applicationPaths, xmlSerializer)
     {
         Instance = this;
+        if (Configuration.Upgrade())
+        {
+            SaveConfiguration();
+        }
     }
 
     public static Plugin? Instance { get; private set; }

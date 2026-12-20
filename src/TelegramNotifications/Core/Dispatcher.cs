@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.TelegramNotifications.Core;
 
-/// <summary>Cola de avisos: decide a quién va cada uno y lo envía sin bloquear a Jellyfin.</summary>
+/// <summary>Cola de avisos: decide cuáles interesan y los envía sin bloquear a Jellyfin.</summary>
 public class Dispatcher : BackgroundService
 {
     private static readonly TimeSpan DuplicateWindow = TimeSpan.FromSeconds(20);
@@ -29,15 +29,30 @@ public class Dispatcher : BackgroundService
 
     public void Publish(Notice notice) => _queue.Writer.TryWrite(notice);
 
-    public static IEnumerable<Recipient> Targets(PluginConfiguration config, Notice notice) =>
-        config.Recipients.Where(r => r.Enabled
-            && r.Events.Contains(notice.Key)
-            && (EventCatalog.Find(notice.Key)?.Group is not { } group || r.Groups.Contains(group))
-            && !(r.SkipOwnActivity && r.IsUser(notice.ActorUserId)));
-
-    public static string Text(Recipient to, Notice notice)
+    /// <summary>La lista general, salvo que quien lo hace tenga carta blanca o su propia lista.</summary>
+    public static bool Wanted(PluginConfiguration config, Notice notice)
     {
-        var template = to.Templates.FirstOrDefault(t => t.Key == notice.Key && !string.IsNullOrWhiteSpace(t.Text))?.Text
+        var personal = EventCatalog.Find(notice.Key)?.Personal == true;
+        if (notice.ActorUserId != Guid.Empty && (personal || notice.Key == EventCatalog.Activity))
+        {
+            bool Is(string id) => Guid.TryParse(id, out var user) && user == notice.ActorUserId;
+            if (config.ExcludedUserIds.Any(Is))
+            {
+                return false;
+            }
+
+            if (personal && config.UserRules.FirstOrDefault(r => Is(r.UserId)) is { } rule)
+            {
+                return rule.Events.Contains(notice.Key);
+            }
+        }
+
+        return config.Events.Contains(notice.Key);
+    }
+
+    public static string Text(PluginConfiguration config, Notice notice)
+    {
+        var template = config.Templates.FirstOrDefault(t => t.Key == notice.Key && !string.IsNullOrWhiteSpace(t.Text))?.Text
             ?? EventCatalog.Find(notice.Key)?.Template
             ?? "{name}";
         return Renderer.Render(template, notice.Fields);
@@ -50,21 +65,16 @@ public class Dispatcher : BackgroundService
             try
             {
                 var config = Plugin.Instance?.Configuration;
-                if (config is null || !config.Enabled)
+                if (config is null || !config.Enabled || !Wanted(config, notice))
                 {
                     continue;
                 }
 
-                foreach (var to in Targets(config, notice).ToList())
+                var text = Text(config, notice);
+                if (!IsDuplicate(text))
                 {
-                    var text = Text(to, notice);
-                    if (IsDuplicate(to.BotToken + "|" + to.ChatId + "|" + to.ThreadId + "|" + text))
-                    {
-                        continue;
-                    }
-
-                    var image = to.PreferSeriesImage ? notice.SeriesImagePath ?? notice.ImagePath : notice.ImagePath;
-                    await _telegram.SendAsync(config, to, text, image, stoppingToken, notice.Attempts).ConfigureAwait(false);
+                    var image = config.PreferSeriesImage ? notice.SeriesImagePath ?? notice.ImagePath : notice.ImagePath;
+                    await _telegram.SendAsync(config, text, image, stoppingToken, notice.Attempts).ConfigureAwait(false);
                 }
             }
             catch (Exception e) when (e is not OperationCanceledException)

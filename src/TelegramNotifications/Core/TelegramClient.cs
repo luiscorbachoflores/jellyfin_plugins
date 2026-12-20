@@ -37,9 +37,9 @@ public sealed class TelegramClient : IDisposable
     }
 
     public async Task<bool> SendAsync(
-        PluginConfiguration config, Recipient to, string html, string? imagePath, CancellationToken ct, int attempts = 3)
+        PluginConfiguration config, string html, string? imagePath, CancellationToken ct, int attempts = 3)
     {
-        if (string.IsNullOrWhiteSpace(to.BotToken) || string.IsNullOrWhiteSpace(to.ChatId))
+        if (string.IsNullOrWhiteSpace(config.BotToken) || string.IsNullOrWhiteSpace(config.ChatId))
         {
             return false;
         }
@@ -47,9 +47,9 @@ public sealed class TelegramClient : IDisposable
         if (imagePath is not null && html.Length <= CaptionLimit && File.Exists(imagePath))
         {
             var bytes = await File.ReadAllBytesAsync(imagePath, ct).ConfigureAwait(false);
-            var photo = await PostAsync(config, to, "sendPhoto", () =>
+            var photo = await PostAsync(config, "sendPhoto", () =>
             {
-                var form = Form(to, "caption", html, true);
+                var form = Form(config, "caption", html, true);
                 form.Add(new ByteArrayContent(bytes), "photo", "poster" + Path.GetExtension(imagePath));
                 return form;
             }, attempts, ct).ConfigureAwait(false);
@@ -60,11 +60,11 @@ public sealed class TelegramClient : IDisposable
         }
 
         var text = html.Length <= MessageLimit ? html : WebUtility.HtmlEncode(html[..3000]) + "…";
-        var result = await PostAsync(config, to, "sendMessage", () => Form(to, "text", text, true), attempts, ct).ConfigureAwait(false);
+        var result = await PostAsync(config, "sendMessage", () => Form(config, "text", text, true), attempts, ct).ConfigureAwait(false);
         if (result == Result.BadHtml)
         {
             // una plantilla editada con una etiqueta mal cerrada: mejor el texto en bruto que perder el aviso
-            result = await PostAsync(config, to, "sendMessage", () => Form(to, "text", text, false), attempts, ct).ConfigureAwait(false);
+            result = await PostAsync(config, "sendMessage", () => Form(config, "text", text, false), attempts, ct).ConfigureAwait(false);
         }
 
         return result == Result.Sent;
@@ -72,11 +72,11 @@ public sealed class TelegramClient : IDisposable
 
     public void Dispose() => _proxyClient?.Dispose();
 
-    private static MultipartFormDataContent Form(Recipient to, string field, string value, bool html)
+    private static MultipartFormDataContent Form(PluginConfiguration config, string field, string value, bool html)
     {
         var form = new MultipartFormDataContent
         {
-            { new StringContent(to.ChatId), "chat_id" },
+            { new StringContent(config.ChatId), "chat_id" },
             { new StringContent(value), field },
         };
         if (html)
@@ -84,12 +84,12 @@ public sealed class TelegramClient : IDisposable
             form.Add(new StringContent("HTML"), "parse_mode");
         }
 
-        if (!string.IsNullOrWhiteSpace(to.ThreadId))
+        if (!string.IsNullOrWhiteSpace(config.ThreadId))
         {
-            form.Add(new StringContent(to.ThreadId), "message_thread_id");
+            form.Add(new StringContent(config.ThreadId), "message_thread_id");
         }
 
-        if (to.Silent)
+        if (config.Silent)
         {
             form.Add(new StringContent("true"), "disable_notification");
         }
@@ -140,7 +140,7 @@ public sealed class TelegramClient : IDisposable
     }
 
     private async Task<Result> PostAsync(
-        PluginConfiguration config, Recipient to, string method, Func<HttpContent> content, int attempts, CancellationToken ct)
+        PluginConfiguration config, string method, Func<HttpContent> content, int attempts, CancellationToken ct)
     {
         var client = Client(config);
         if (client is null)
@@ -154,7 +154,7 @@ public sealed class TelegramClient : IDisposable
             try
             {
                 using var body = content();
-                var url = new Uri($"{config.ApiBaseUrl.TrimEnd('/')}/bot{to.BotToken}/{method}");
+                var url = new Uri($"{config.ApiBaseUrl.TrimEnd('/')}/bot{config.BotToken}/{method}");
                 using var response = await client.PostAsync(url, body, ct).ConfigureAwait(false);
                 if (response.IsSuccessStatusCode)
                 {
@@ -171,7 +171,7 @@ public sealed class TelegramClient : IDisposable
 
                 if (status < 500)
                 {
-                    _logger.LogWarning("Telegram {Method} para {Name}: {Status} {Answer}", method, to.Name, status, answer);
+                    _logger.LogWarning("Telegram {Method}: {Status} {Answer}", method, status, answer);
                     return status == 400 && answer.Contains("parse entities", StringComparison.OrdinalIgnoreCase)
                         ? Result.BadHtml
                         : Result.Failed;
@@ -179,7 +179,7 @@ public sealed class TelegramClient : IDisposable
             }
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
             {
-                _logger.LogWarning("Telegram {Method} para {Name}: {Error}", method, to.Name, e.GetType().Name);
+                _logger.LogWarning("Telegram {Method}: {Error}", method, e.GetType().Name);
             }
 
             if (attempt < attempts)
