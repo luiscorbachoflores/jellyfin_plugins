@@ -17,46 +17,75 @@ public class Tests
     }
 
     [Fact]
-    public void Targets_FilterByEvent_Enabled_AndOwnActivity()
+    public void Wanted_GeneralList_FreeRein_AndOwnList()
     {
-        var me = Guid.NewGuid();
+        Guid ana = Guid.NewGuid(), blas = Guid.NewGuid(), eva = Guid.NewGuid();
+        var config = new PluginConfiguration
+        {
+            Events = new[] { "movie.play", "user.locked", "movie.added", "activity" },
+            ExcludedUserIds = new[] { blas.ToString("N") },
+            UserRules = new[] { new UserRule { UserId = eva.ToString("D"), Events = new[] { "auth.ok" } } },
+        };
+        bool Wanted(string key, Guid actor) => Dispatcher.Wanted(config, new Notice(key) { ActorUserId = actor });
+
+        Assert.True(Wanted("movie.play", ana));
+        Assert.False(Wanted("auth.ok", ana));
+        Assert.True(Wanted("movie.play", Guid.NewGuid()));  // uno nuevo entra solo
+        Assert.False(Wanted("movie.play", blas));
+        Assert.False(Wanted("activity", blas));
+        Assert.True(Wanted("user.locked", blas));  // la seguridad no entiende de carta blanca
+        Assert.False(Wanted("movie.play", eva));
+        Assert.True(Wanted("auth.ok", eva));
+        Assert.True(Wanted("user.locked", eva));
+        Assert.True(Wanted("movie.added", Guid.Empty));
+    }
+
+    [Fact]
+    public void Upgrade_KeepsTheBotThatWorked()
+    {
         var config = new PluginConfiguration
         {
             Recipients = new[]
             {
-                new Recipient { Name = "todos", Groups = new[] { "playback.start" }, Events = new[] { "movie.play" } },
-                new Recipient { Name = "yo", Groups = new[] { "playback.start" }, Events = new[] { "movie.play" }, SkipOwnActivity = true, UserId = me.ToString("N") },
-                new Recipient { Name = "otro", Events = new[] { "auth.ok" } },
-                new Recipient { Name = "apagado", Groups = new[] { "playback.start" }, Events = new[] { "movie.play" }, Enabled = false },
+                new Recipient { Name = "sin bot", Events = new[] { "server.started" } },
+                new Recipient { Name = "apagado", BotToken = "a", ChatId = "1", Enabled = false },
+                new Recipient
+                {
+                    Name = "bueno", UserId = "u", BotToken = "b", ChatId = "2", Silent = true, SkipOwnActivity = true,
+                    Groups = new[] { "item.added", "playback.stop", "plugin.activity" },
+                    Events = new[] { "movie.added", "movie.deleted", "movie.play", "movie.stop", "watchlist.added", "auth.ok" },
+                    Templates = new[] { new TemplateOverride { Key = "auth.ok", Text = "x" } },
+                },
             },
         };
-        var mine = new Notice("movie.play") { ActorUserId = me };
-        Assert.Equal(new[] { "todos" }, Dispatcher.Targets(config, mine).Select(r => r.Name));
-        Assert.Equal(new[] { "todos", "yo" }, Dispatcher.Targets(config, new Notice("movie.play")).Select(r => r.Name));
+        Assert.True(config.Upgrade());
+        Assert.Equal(("b", "2", true, true), (config.BotToken, config.ChatId, config.Silent, config.Enabled));
+        Assert.Equal(new[] { "movie.added", "movie.stop", "watchlist.added", "auth.ok" }, config.Events);
+        Assert.Equal(new[] { "u" }, config.ExcludedUserIds);
+        Assert.Single(config.Templates);
+        Assert.Empty(config.Recipients);
+        Assert.False(config.Upgrade());
     }
 
     [Fact]
-    public void Targets_NeedTheGroupToo()
-    {
-        var config = new PluginConfiguration
-        {
-            Recipients = new[]
-            {
-                new Recipient { Name = "con", Events = new[] { "movie.added", "auth.ok" }, Groups = new[] { "item.added" } },
-                new Recipient { Name = "sin", Events = new[] { "movie.added", "auth.ok" } },
-            },
-        };
-        Assert.Equal(new[] { "con" }, Dispatcher.Targets(config, new Notice("movie.added")).Select(r => r.Name));
-        Assert.Equal(new[] { "con", "sin" }, Dispatcher.Targets(config, new Notice("auth.ok")).Select(r => r.Name));
-    }
-
-    [Fact]
-    public void Text_UsesTheTemplateOfEachRecipient()
+    public void Text_UsesOwnTemplate()
     {
         var notice = new Notice("user.created").With("user", "ana");
-        var own = new Recipient { Templates = new[] { new TemplateOverride { Key = "user.created", Text = "Hola {user}" } } };
+        var own = new PluginConfiguration { Templates = new[] { new TemplateOverride { Key = "user.created", Text = "Hola {user}" } } };
         Assert.Equal("Hola ana", Dispatcher.Text(own, notice));
-        Assert.Equal("👤 User created: <b>ana</b>", Dispatcher.Text(new Recipient(), notice));
+        Assert.Equal("👤 User created: <b>ana</b>", Dispatcher.Text(new PluginConfiguration(), notice));
+    }
+
+    [Fact]
+    public void Samples_FillEveryFieldOfEveryDefaultText()
+    {
+        foreach (var e in EventCatalog.All)
+        {
+            var used = System.Text.RegularExpressions.Regex.Matches(e.Template, "{([a-z]+)}").Select(m => m.Groups[1].Value).Distinct().ToList();
+            var missing = used.Except(Samples.Fields(e.Key));
+            Assert.True(!missing.Except(new[] { "series", "code" }).Any(), e.Key + ": " + string.Join(",", missing));
+            Assert.NotEmpty(Renderer.Render(e.Template, Samples.For(e.Key).Fields));
+        }
     }
 
     [Fact]
@@ -73,7 +102,7 @@ public class Tests
     public void Review_WithoutRatingOrText_LeavesNoGaps() =>
         Assert.Equal(
             "⭐ <b>Someone</b> reviewed\nDune",
-            Dispatcher.Text(new Recipient(), new Notice("review.added").With("user", "Someone").With("name", "Dune").With("text", "")));
+            Dispatcher.Text(new PluginConfiguration(), new Notice("review.added").With("user", "Someone").With("name", "Dune").With("text", "")));
 
     [Fact]
     public void Render_AcceptsTelegramNotifierFields()
@@ -115,7 +144,7 @@ public class Tests
     public void Catalog_KeysAreUnique()
     {
         Assert.Equal(EventCatalog.All.Count, EventCatalog.All.Select(e => e.Key).Distinct().Count());
-        Assert.All(EventCatalog.All, e => Assert.True(e.Group is null || EventCatalog.Groups.Any(g => g.Key == e.Group)));
+        Assert.DoesNotContain("task.completed", EventCatalog.Defaults());
     }
 
     [Theory]
@@ -141,18 +170,21 @@ public class Tests
             </UserConfiguration></UserConfigurations></PluginConfiguration>
             """;
         var config = new PluginConfiguration { ServerUrl = "http://mia" };
-        Assert.Equal(1, LegacyImport.Merge(config, LegacyImport.Parse(Xml)));
-        Assert.Equal(0, LegacyImport.Merge(config, LegacyImport.Parse(Xml)));
+        Assert.True(LegacyImport.Merge(config, LegacyImport.Parse(Xml)));
         Assert.Equal(("http://mia", "y"), (config.ServerUrl, config.ServerDisplayUrl));
         Assert.Equal((true, "proxy", 3128), (config.ProxyEnabled, config.ProxyHost, config.ProxyPort));
+        Assert.Equal(("t", "1"), (config.BotToken, config.ChatId));
+        Assert.True(config.Enabled && config.PreferSeriesImage && !config.Silent);
+        Assert.Contains("movie.added", config.Events);
+        Assert.Contains("session.started", config.Events);
+        Assert.Contains("watchlist.added", config.Events);  // no existía allí: como en una instalación nueva
+        Assert.DoesNotContain("movie.deleted", config.Events);  // su casilla principal estaba quitada
+        Assert.DoesNotContain("series.added", config.Events);
+        Assert.Equal("¡ana &amp; &lt;3!", Dispatcher.Text(config, new Notice("session.started").With("user", "ana")));
 
-        var r = Assert.Single(config.Recipients);
-        Assert.Equal("11111111222233334444555555555555", r.UserId);
-        Assert.True(r.Enabled && r.PreferSeriesImage && !r.Silent);
-        Assert.Equal(new[] { "item.added" }, r.Groups);
-        Assert.Equal(new[] { "movie.added", "movie.deleted", "session.started" }, r.Events);
-        Assert.All(r.Events, k => Assert.NotNull(EventCatalog.Find(k)));
-        Assert.Empty(Dispatcher.Targets(config, new Notice("movie.deleted")));
-        Assert.Equal("¡ana &amp; &lt;3!", Dispatcher.Text(r, new Notice("session.started").With("user", "ana")));
+        config.BotToken = "el mio";
+        config.Events = new[] { "auth.ok" };
+        Assert.False(LegacyImport.Merge(config, LegacyImport.Parse(Xml)));
+        Assert.Equal(("el mio", "auth.ok"), (config.BotToken, Assert.Single(config.Events)));
     }
 }

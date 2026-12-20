@@ -116,7 +116,7 @@ def main():
                 f"<ProxyEnabled>true</ProxyEnabled><ProxyHost>host.docker.internal</ProxyHost><ProxyPort>{FAKE}</ProxyPort>"
                 "<ProxyUsername>u</ProxyUsername><ProxyPassword>p</ProxyPassword><UserConfigurations><UserConfiguration>"
                 f"<UserId>{OLD_USER}</UserId>"
-                "<UserName>importado</UserName><BotToken>2:y</BotToken><ChatId>9</ChatId><EnableUser>false</EnableUser>"
+                "<UserName>importado</UserName><BotToken>2:y</BotToken><ChatId>9</ChatId><EnableUser>true</EnableUser>"
                 "<SessionStart>true</SessionStart>"
                 "<SessionStartStringMessage>{eventArgs.Argument.UserName} &lt;3</SessionStartStringMessage>"
                 "</UserConfiguration></UserConfigurations></PluginConfiguration>")
@@ -156,41 +156,41 @@ def run_checks():
     call("POST", "/Startup/Complete")
     status, auth = call("POST", "/Users/AuthenticateByName", {"Username": "admin", "Pw": "admin-test"})
     assert status == 200, auth
-    token, admin = auth["AccessToken"], auth["User"]["Id"]
+    token = auth["AccessToken"]
 
     plugins = call("GET", "/Plugins", token=token)[1]
     mine = [p for p in plugins if p["Name"] == "Telegram Notifications"]
     assert mine and mine[0]["Status"] == "Active", f"plugin no activo: {mine}"
     pid = mine[0]["Id"]
-    catalog = call("GET", "/TelegramNotifications/Events", token=token)[1]
-    events = catalog["Events"]
+    events = call("GET", "/TelegramNotifications/Events", token=token)[1]
     print("avisos disponibles:", len(events))
     status, res = call("POST", "/TelegramNotifications/Import", token=token)
     print("importar:", status, res)
-    assert status == 200 and res["Imported"] == 1
+    assert status == 200 and res["Imported"] is True
 
     config = call("GET", f"/Plugins/{pid}/Configuration", token=token)[1]
-    old = config["Recipients"][0]
-    assert old["Templates"] == [{"Key": "session.started", "Text": "{eventArgs.Argument.UserName} &lt;3"}], old["Templates"]
+    assert (config["BotToken"], config["ChatId"], config["Recipients"]) == ("2:y", "9", []), "bot importado"
+    assert "session.started" in config["Events"] and "auth.ok" not in config["Events"] and "server.started" in config["Events"], config["Events"]
+    assert config["Templates"] == [{"Key": "session.started", "Text": "{eventArgs.Argument.UserName} &lt;3"}], config["Templates"]
     assert (config["ServerDisplayUrl"], config["ProxyPort"], config["ProxyUsername"]) == ("ver.ejemplo", FAKE, "u"), "importación"
 
     # con proxy: el nombre del servidor no existe, así que solo puede llegar a través de él
     config.update(ApiBaseUrl="http://telegram.invalid", LibraryDelaySeconds=5, ActivityTypes="UserPasswordChanged", ProgressMinutes=0)
-    config["Recipients"].append({
-        "Name": "e2e", "Enabled": True, "BotToken": "1:x", "ChatId": "42", "ThreadId": "", "UserId": admin,
-        "Groups": [g["Key"] for g in catalog["Groups"]], "Events": [e["Key"] for e in events],
-        "Templates": [{"Key": "movie.play", "Text": "LEGACY {eventArgs.Users[0].Username} {eventArgs.Item.Name} {duration}"},
-                      {"Key": "user.created", "Text": "<b>ROTA {user}"}]})
+    config.update(
+        BotToken="1:x", ChatId="42", Events=[e["Key"] for e in events],
+        Templates=[{"Key": "movie.play", "Text": "LEGACY {eventArgs.Users[0].Username} {eventArgs.Item.Name} {duration}"},
+                      {"Key": "user.created", "Text": "<b>ROTA {user}"}])
     assert call("POST", f"/Plugins/{pid}/Configuration", config, token)[0] < 300
-    assert call("POST", f"/TelegramNotifications/Test/{admin}", token=token)[1] == {"Sent": True}
+    assert call("POST", "/TelegramNotifications/Test", token=token)[1] == {"Sent": True}
     assert proxied == ["Basic dTpw"], f"no ha pasado por el proxy: {proxied}"
     print("OK    proxy con usuario y contraseña")
 
     config.update(ApiBaseUrl=f"http://host.docker.internal:{FAKE}", ProxyEnabled=False)
     assert call("POST", f"/Plugins/{pid}/Configuration", config, token)[0] < 300
-    assert call("POST", f"/TelegramNotifications/Test/{admin}", token=token)[1] == {"Sent": True}
+    assert call("POST", "/TelegramNotifications/Test", token=token)[1] == {"Sent": True}
     assert len(proxied) == 1, "con el proxy apagado no se puede usar"
-    assert call("POST", f"/TelegramNotifications/Test/{DUMMY}", token=token)[0] == 404
+    preview = call("POST", "/TelegramNotifications/Preview", {"Key": "movie.play", "Text": "{eventArgs.Users[0].Username} <b>{year}</b>"}, token)
+    assert preview == (200, {"Html": "marta <b>2021</b>"}), preview
 
     docker("restart", NAME)
     wait("aviso de arranque", lambda: got("is up and running"), 180)

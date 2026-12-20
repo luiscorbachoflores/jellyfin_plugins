@@ -74,7 +74,7 @@ Cada plugin aparece con su imagen en el panel de plugins, y el Blog, el Diario y
 4. **Reinicia Jellyfin.**
 5. Listo. Cada plugin se estrena así:
    - **Diary**: «Mi diario» en el menú de tu usuario (arriba a la derecha), o ve a `#/diary`. Si ya veías películas, pulsa «Traer lo que ya he visto».
-   - **Watchlist**: «Mi lista» en el mismo menú. Para añadir algo, usa el menú de tres puntos de cualquier carátula.
+   - **Watchlist**: «Mi lista» en el mismo menú. Para añadir algo, pulsa el marcador de su ficha o usa el menú de tres puntos de cualquier carátula.
    - **Blog**: «Blog» en el menú lateral. Si no lo quieres ahí, se desactiva en los ajustes del plugin.
    - **AdminMessages, Recomendación Semanal, Telegram Notifications**: se configuran desde su página en el panel de administración.
 
@@ -182,7 +182,7 @@ Codigo en [`src/AdminMessages`](src/AdminMessages).
 
 ![Mi lista](docs/img/plugins/watchlist-banner.png)
 
-Lista personal "para ver" por usuario (distinta de Favoritos). Se anade/quita desde el menu de tres puntos de cualquier caratula o ficha (icono more_vert, cubre rejilla y detalle con el mismo selector), y "Mi lista" en el menu del usuario (junto a Perfil/Ajustes) abre la lista, que desde la 1.1 es una pantalla propia (#/watchlist) y no una ventana emergente. Solo cliente web.
+Lista personal "para ver" por usuario (distinta de Favoritos). Se anade/quita con el marcador de la ficha (ocupa el sitio del boton de trailer, que se oculta) o desde el menu de tres puntos de cualquier caratula o ficha (icono more_vert, cubre rejilla y detalle con el mismo selector), y "Mi lista" en el menu del usuario (junto a Perfil/Ajustes) abre la lista, que desde la 1.1 es una pantalla propia (#/watchlist) y no una ventana emergente. Solo cliente web.
 
 - Para **Jellyfin 12.2** (.NET 10, Jellyfin.Controller 12.2.0). Store propio en SQLite (<plugins>/Watchlist.Data/watchlist.db), maximo 500 titulos por usuario; cada usuario solo ve y modifica la suya (ni un admin ve la de otros).
 - API: GET /Watchlist, GET|POST|DELETE /Watchlist/Items/{itemId}; 401 sin sesion, 404 si el usuario no puede ver el item, 400 si no es pelicula/serie o se supera el limite.
@@ -200,7 +200,10 @@ Codigo en [`src/Watchlist`](src/Watchlist).
 Avisos del servidor por Telegram (Jellyfin 12.2): contenido añadido y borrado, reproducción, usuarios y accesos,
 tareas, plugins y entradas del registro de actividad (para que otros plugins avisen por aquí).
 
-- Cada usuario de Jellyfin tiene su bot, chat, tema opcional, los avisos que quiere (46 tipos) y sus textos.
+- Un bot y un chat. Eliges **qué** se avisa en general (46 tipos, por grupos) y **de quién**: todos los usuarios por defecto, también
+  los que se creen después. A quien le quites la marca tiene carta blanca y no se avisa de lo que hace, y con «Adjust»
+  un usuario puede tener su propia lista.
+- Los accesos fallidos, los bloqueos y las altas y bajas de usuarios avisan siempre que estén marcados, también de quien tiene carta blanca.
 - Avisa también de lo que hacen otros plugins de este repositorio: peticiones de JellyAsk, Watchlist, Blog y Reviews.
   No depende de ellos: si alguno no está instalado, simplemente no llega su aviso
   ([cómo funciona](docs/ACTIVIDAD.md)). JellyAsk y Reviews pueden además mandar Telegram por su cuenta: si activas
@@ -208,11 +211,11 @@ tareas, plugins y entradas del registro de actividad (para que otros plugins avi
 - Proxy HTTP opcional y una dirección pública distinta para los enlaces de los mensajes.
 - Los episodios añadidos a la vez se juntan en un solo aviso, con póster.
 - El progreso de reproducción se avisa como mucho una vez cada 10 minutos (se puede cambiar).
-- Importa usuarios, textos, proxy y direcciones de «Telegram Notifier» con un botón, sin pisar lo ya configurado. Con
+- Importa el bot, los avisos, los textos, el proxy y las direcciones de «Telegram Notifier» con un botón, sin pisar lo ya configurado. Con
   los dos plugins activos los avisos llegarían duplicados.
 - Para añadir un aviso: una línea en `Core/EventCatalog.cs` y publicar un `Notice` con esa clave.
 
-Los textos se editan en la página, con «Edit template». Admiten el
+Los textos se editan en la página, en «Message texts», con vista previa. Admiten el
 [HTML de Telegram](https://core.telegram.org/bots/api#html-style) y estos campos; una línea cuyos campos están todos
 vacíos no se envía:
 
@@ -227,7 +230,7 @@ vacíos no se envía:
 | User Data Saved | los de biblioteca, `{user}` y `{action}` |
 | Plugins | `{name}` `{version}` `{changelog}` `{detail}` (error) |
 | Tareas y subtítulos | `{name}` `{detail}`; en tareas también `{description}` `{category}` `{progress}` |
-| Otros plugins (Plugin Activity) | `{user}` `{text}` `{detail}`; en Watchlist y Reviews también los de biblioteca |
+| Otros plugins | `{user}` `{text}` `{detail}`; en Watchlist y Reviews también los de biblioteca |
 | Arranque del servidor | `{version}` |
 | Registro de actividad | `{name}` `{overview}` `{type}` |
 

@@ -57,17 +57,29 @@ public static class LegacyImport
             config.ProxyPort = port;
         }
 
+        config.Upgrade();
+
+        // lo que Telegram Notifier no ofrecía entra como en una instalación nueva
+        config.Events = config.Events.Union(EventCatalog.Defaults().Except(EventMap.Select(m => m.Key))).ToArray();
         return config;
     }
 
-    /// <summary>Añade lo que falte, sin pisar nada de lo ya configurado. Devuelve cuántos usuarios se han añadido.</summary>
-    public static int Merge(PluginConfiguration into, PluginConfiguration old)
+    /// <summary>Añade lo que falte, sin pisar nada de lo ya configurado. Devuelve si se ha traído el bot.</summary>
+    public static bool Merge(PluginConfiguration into, PluginConfiguration old)
     {
-        var fresh = old.Recipients
-            .Where(o => Guid.TryParse(o.UserId, out var user) && !into.Recipients.Any(r => r.IsUser(user)))
-            .DistinctBy(o => o.UserId)
-            .ToList();
-        into.Recipients = into.Recipients.Concat(fresh).ToArray();
+        var fresh = string.IsNullOrWhiteSpace(into.BotToken) && !string.IsNullOrWhiteSpace(old.BotToken);
+        if (fresh)
+        {
+            into.Enabled = old.Enabled;
+            into.BotToken = old.BotToken;
+            into.ChatId = old.ChatId;
+            into.ThreadId = old.ThreadId;
+            into.Silent = old.Silent;
+            into.PreferSeriesImage = old.PreferSeriesImage;
+            into.Events = old.Events;
+            into.Templates = old.Templates;
+            into.ExcludedUserIds = into.ExcludedUserIds.Union(old.ExcludedUserIds).ToArray();
+        }
 
         if (string.IsNullOrWhiteSpace(into.ServerUrl))
         {
@@ -88,7 +100,7 @@ public static class LegacyImport
             into.ProxyPassword = old.ProxyPassword;
         }
 
-        return fresh.Count;
+        return fresh;
     }
 
     private static string Value(XElement parent, string name) => parent.Element(name)?.Value.Trim() ?? string.Empty;

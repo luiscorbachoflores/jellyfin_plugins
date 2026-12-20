@@ -59,6 +59,8 @@
         S('.wlEmpty', 'background:var(--w-surface);border:1px solid var(--w-line);border-radius:8px;padding:2em 1.4em;color:var(--w-muted);'),
         S('.wlEmpty h2', 'font-family:var(--w-serif);font-weight:500;color:var(--w-ink);margin:0 0 .4em;font-size:1.5em;'),
         '@media (max-width:640px){' + S('.wlTitle', 'font-size:1.9em;') + S('.wlGrid', 'grid-template-columns:repeat(auto-fill,minmax(130px,1fr));') + '}',
+        '.btnPlayTrailer[data-watchlist-hidden]{display:none !important;}',
+        '.btnWatchlist[aria-pressed="true"] .detailButton-icon{color:var(--tt-coral,var(--jf-palette-primary-main,#00a4dc));}',
         '.watchlistToast{position:fixed;left:50%;bottom:2em;transform:translateX(-50%);background:#333;color:#fff;padding:.7em 1.2em;border-radius:6px;z-index:10001;max-width:90vw;}'
     ].join('');
 
@@ -189,7 +191,7 @@
         Array.prototype.forEach.call(el.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
         el.setAttribute('data-watchlist', 'menu');
         el.setAttribute('href', '#');
-        ['role', 'tabindex'].forEach(function (a) {
+        ['role', 'tabindex', 'style'].forEach(function (a) {
             if (anchor.hasAttribute(a)) { el.setAttribute(a, anchor.getAttribute(a)); }
         });
 
@@ -283,6 +285,23 @@
         return m ? normId(m[1]) : null;
     }
 
+    // Estado de un titulo, o null si aun no se sabe: lo pide y repinta cuando llegue.
+    function statusOf(id) {
+        if (statusCache[id]) { return statusCache[id]; }
+        if (!statusPending[id]) {
+            statusPending[id] = true;
+            request('GET', '/Watchlist/Items/' + encodeURIComponent(id)).then(function (r) {
+                statusCache[id] = { eligible: !!(r && r.Eligible), inList: !!(r && r.InWatchlist), busy: false };
+            }, function () {
+                statusCache[id] = { eligible: false, inList: false, busy: false };
+            }).then(function () {
+                delete statusPending[id];
+                scheduleRun();
+            });
+        }
+        return null;
+    }
+
     function toggle(id) {
         var st = statusCache[id];
         if (!st || st.busy) { return; }
@@ -326,21 +345,8 @@
         var id = pendingActionSheetItem;
         if (!id) { return false; }
 
-        var st = statusCache[id];
-        if (!st) {
-            if (!statusPending[id]) {
-                statusPending[id] = true;
-                request('GET', '/Watchlist/Items/' + encodeURIComponent(id)).then(function (r) {
-                    statusCache[id] = { eligible: !!(r && r.Eligible), inList: !!(r && r.InWatchlist), busy: false };
-                }, function () {
-                    statusCache[id] = { eligible: false, inList: false, busy: false };
-                }).then(function () {
-                    delete statusPending[id];
-                    scheduleRun();
-                });
-            }
-            return true; // el menu sigue abierto; se reintenta en cuanto resuelva el estado
-        }
+        var st = statusOf(id);
+        if (!st) { return true; } // el menu sigue abierto; se reintenta en cuanto resuelva el estado
         if (!st.eligible) { return true; }
 
         var sample = scroller.querySelector('.actionSheetMenuItem');
@@ -366,6 +372,47 @@
 
         scroller.appendChild(item);
         log('actionsheet', 'appended');
+        return true;
+    }
+
+    // ---------------------------------------------------------------- boton en la ficha, en lugar del trailer
+
+    function injectDetailButton() {
+        var id = currentDetailId();
+        var box = id && document.querySelector('.itemDetailPage:not(.hide) .mainDetailButtons');
+        if (!box) { return false; }
+        var trailer = box.querySelector('.btnPlayTrailer');
+        var button = box.querySelector('.btnWatchlist');
+        var st = statusOf(id);
+
+        // Mientras no se sabe, el trailer ya se oculta para que no parpadee; si no procede (persona, episodio...), vuelve.
+        if (trailer) {
+            if (!st || st.eligible) { setAttr(trailer, 'data-watchlist-hidden', ''); } else { trailer.removeAttribute('data-watchlist-hidden'); }
+        }
+        if (!st || !st.eligible) {
+            if (button) { button.parentNode.removeChild(button); }
+            return true;
+        }
+
+        if (!button) {
+            button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'button-flat btnWatchlist detailButton emby-button';
+            button.setAttribute('data-watchlist', 'detail');
+            button.innerHTML = '<div class="detailButton-content"><span class="material-icons detailButton-icon" aria-hidden="true"></span></div>';
+            // el id se lee al pulsar: Jellyfin reutiliza la misma ficha para otros titulos
+            button.addEventListener('click', function () {
+                var now = currentDetailId();
+                if (now) { toggle(now); }
+            });
+            box.insertBefore(button, trailer || box.querySelector('.btnPlaystate,.btnUserRating,.btnMoreCommands'));
+        }
+        var text = st.inList ? REMOVE_TEXT : ADD_TEXT;
+        setAttr(button, 'title', text);
+        setAttr(button, 'aria-label', LABEL);
+        setAttr(button, 'aria-pressed', st.inList ? 'true' : 'false');
+        setClass(button.querySelector('.detailButton-icon'), 'material-icons detailButton-icon ' + (st.inList ? 'bookmark' : 'bookmark_border'));
+        log('detail', 'button');
         return true;
     }
 
@@ -441,7 +488,7 @@
         if (!items.length) {
             host.appendChild(node('div', { class: 'wlEmpty' }, [
                 node('h2', { text: 'Tu lista está vacía' }),
-                node('p', { text: 'Para añadir una película o serie, abre su menú de tres puntos (en su carátula o en su ficha) y elige «' + ADD_TEXT + '».' })
+                node('p', { text: 'Para añadir una película o serie, pulsa el marcador de su ficha o elige «' + ADD_TEXT + '» en el menú de tres puntos de su carátula.' })
             ]));
             return;
         }
@@ -554,6 +601,7 @@
         safe('menu-modern', injectMenuModern);
         safe('menu-legacy', injectMenuLegacy);
         safe('actionsheet', injectActionSheetItem);
+        safe('detail', injectDetailButton);
         if (pendingOpen) {
             pendingOpen = false;
             window.location.hash = '#/watchlist';

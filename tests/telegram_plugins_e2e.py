@@ -96,23 +96,32 @@ def run():
     check("los cinco plugins activos", all(found.get(n, {}).get("Status") == "Active" for n in OTHERS + ("Telegram Notifications",)), list(found))
     pid = found["Telegram Notifications"]["Id"]
     catalog = t.call("GET", "/TelegramNotifications/Events", token=admin)[1]
-    mine = [e["Key"] for e in catalog["Events"] if e.get("Group") == "plugin.activity"]
+    mine = [e["Key"] for e in catalog if e["Section"] == "Other plugins"]
     check("seis avisos de otros plugins", len(mine) == 6, mine)
     config = t.call("GET", f"/Plugins/{pid}/Configuration", token=admin)[1]
     config.update(ApiBaseUrl=f"http://host.docker.internal:{t.FAKE}", ServerUrl="http://ejemplo", Recipients=[{
         "UserId": auth["User"]["Id"], "Name": "admin", "Enabled": True, "BotToken": "1:x", "ChatId": "42", "ThreadId": "",
-        "Groups": ["plugin.activity"], "Events": mine + ["server.started"], "Templates": []}])
+        "Groups": ["plugin.activity"], "Events": mine + ["server.started", "movie.play"], "Templates": []}], BotToken="", Events=[])
     assert t.call("POST", f"/Plugins/{pid}/Configuration", config, admin)[0] < 300
+
+    # formato de la 1.x: al arrancar se convierte en un solo bot con los avisos que de verdad estaban activos
+    t.docker("stop", "-t", "30", t.NAME)
+    restart()
+    config = t.call("GET", f"/Plugins/{pid}/Configuration", token=admin)[1]
+    check("convierte la configuración de la 1.x", (config["BotToken"], config["ChatId"], config["Recipients"], config["Events"])
+          == ("1:x", "42", [], mine + ["server.started"]), config["Events"])
 
     folder = "/media/Movies/Dune & Co (2021)"
     t.docker("exec", t.NAME, "mkdir", "-p", folder)
     t.docker("exec", t.NAME, "/usr/lib/jellyfin-ffmpeg/ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=duration=5:size=320x240:rate=10",
              "-c:v", "mpeg4", folder + "/Dune & Co (2021).mp4")
     with open(WORK + folder + "/Dune & Co (2021).nfo", "w") as f:
-        f.write("<movie><title>Dune &amp; Co</title><year>2021</year></movie>")
+        f.write("<movie><title>Dune &amp; Co</title><year>2021</year><trailer>plugin://plugin.video.youtube/?action=play_video&amp;videoid=dQw4w9WgXcQ</trailer></movie>")
     q = urllib.parse.urlencode({"name": "Pelis", "collectionType": "movies", "paths": "/media/Movies", "refreshLibrary": "true"})
     t.call("POST", "/Library/VirtualFolders?" + q, {"LibraryOptions": {}}, admin)
-    movie = t.wait("escaneo", lambda: t.call("GET", "/Items?Recursive=true&IncludeItemTypes=Movie", token=admin)[1]["Items"], 120)[0]["Id"]
+    # con su título: hasta que lee la ficha, Jellyfin lo llama por el nombre del fichero, «Dune & Co (2021)»
+    movie = t.wait("escaneo", lambda: [i for i in t.call("GET", "/Items?Recursive=true&IncludeItemTypes=Movie", token=admin)[1]["Items"]
+                                       if i["Name"] == "Dune & Co"], 180)[0]["Id"]
 
     print("--- 1. todos instalados")
     ask = {"Text": "Quiero <Alien> 3"}
@@ -146,6 +155,20 @@ def run():
     check("borradores y privadas no aparecen en ningún sitio", "SECRETO" not in everything and not t.got("SECRETO"))
     check("el registro de actividad solo lo ve el administrador", t.call("GET", "/System/ActivityLog/Entries", token=ana)[0] == 403)
 
+    ana_id = next(u["Id"] for u in t.call("GET", "/Users", token=admin)[1] if u["Name"] == "ana")
+    def configure(**changes):
+        assert t.call("POST", f"/Plugins/{pid}/Configuration", dict(config, **changes), admin)[0] < 300
+    configure(ExcludedUserIds=[ana_id])
+    t.call("POST", "/JellyAsk/Request", {"Text": "CARTABLANCA"}, ana)
+    t.call("POST", "/JellyAsk/Request", {"Text": "del admin"}, admin)
+    check("carta blanca: no avisa de ana, sí de los demás", got("is asking for\ndel admin") and not t.got("CARTABLANCA"))
+    configure(UserRules=[{"UserId": ana_id, "Events": ["jellyask.request"]}])
+    t.call("POST", review, {"Rating": 1, "Comment": "FUERADELISTA", "AsAnonymous": False}, ana)
+    t.call("POST", "/JellyAsk/Request", {"Text": "EN LISTA"}, ana)
+    check("lista propia: solo lo suyo", got("is asking for\nEN LISTA") and not t.got("FUERADELISTA"))
+    configure()
+    time.sleep(2)
+
     print("--- 2. sin Watchlist, Blog ni Reviews")
     saved = t.call("GET", f"/Plugins/{pid}/Configuration", token=admin)[1]
     t.docker("stop", "-t", "30", t.NAME)
@@ -157,7 +180,7 @@ def run():
     found = {p["Name"]: p["Status"] for p in t.call("GET", "/Plugins", token=admin)[1]}
     check("Telegram Notifications sigue activo y los otros no están", found.get("Telegram Notifications") == "Active" and "Blog" not in found, found)
     after = t.call("GET", f"/Plugins/{pid}/Configuration", token=admin)[1]
-    check("conserva su configuración", after == saved and len(after["Recipients"][0]["Events"]) == 7, after)
+    check("conserva su configuración", after == saved and len(after["Events"]) == 7, after)
     check("la lista de avisos sigue entera", t.call("GET", "/TelegramNotifications/Events", token=admin)[1] == catalog)
     check("Watchlist ya no responde", t.call("POST", item, token=ana)[0] in (404, 405))
     check("JellyAsk sigue avisando", t.call("POST", "/JellyAsk/Request", {"Text": "Otra"}, ana)[0] < 300 and got("is asking for\nOtra"))
