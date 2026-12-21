@@ -22,6 +22,9 @@ public static class Samples
             case "album" or "song":
                 notice.With("artist", "Example artist").With("name", kind == "album" ? "Example album" : "Example song").With("year", "2019");
                 break;
+            case "channel":
+                notice.With("name", "Example channel").With("program", "Evening news");
+                break;
             case "plugin":
                 notice.With("name", "Example plugin").With("version", "1.2.0.0").With("changelog", "What is new.").With("detail", "Error message");
                 break;

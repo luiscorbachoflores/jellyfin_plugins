@@ -200,7 +200,7 @@ Codigo en [`src/Watchlist`](src/Watchlist).
 Avisos del servidor por Telegram (Jellyfin 12.2): contenido añadido y borrado, reproducción, usuarios y accesos,
 tareas, plugins y entradas del registro de actividad (para que otros plugins avisen por aquí).
 
-- Un bot y un chat. Eliges **qué** se avisa en general (46 tipos, por grupos) y **de quién**: todos los usuarios por defecto, también
+- Un bot y un chat. Eliges **qué** se avisa en general (48 tipos, por grupos) y **de quién**: todos los usuarios por defecto, también
   los que se creen después. A quien le quites la marca tiene carta blanca y no se avisa de lo que hace, y con «Adjust»
   un usuario puede tener su propia lista.
 - Los accesos fallidos, los bloqueos y las altas y bajas de usuarios avisan siempre que estén marcados, también de quien tiene carta blanca.
@@ -225,6 +225,7 @@ vacíos no se envía:
 | Temporadas y episodios | además `{series}` `{season}` `{episode}` `{code}` (S01E02; temporadas, solo `{series}` y `{season}`) |
 | Música | además `{artist}` |
 | Reproducción | además `{user}` `{device}` `{client}` `{playmethod}` `{progress}` |
+| Live TV | `{user}` `{name}` (canal) `{program}` (lo que emite, si hay guía) `{device}` `{client}` |
 | Accesos y sesiones | `{user}` `{device}` `{client}` `{ip}` |
 | Usuarios | `{user}` |
 | User Data Saved | los de biblioteca, `{user}` y `{action}` |

@@ -397,6 +397,14 @@
         "category": "Notifications",
         "versions": [
             {
+                "version": "2.1.0.0",
+                "changelog": "Avisa cuando alguien empieza o deja de ver un canal de Live TV, con el programa que se emite si hay guía.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/telegramnotifications-v2.1.0.0/TelegramNotifications_12.2.0.zip",
+                "checksum": "2edb62bf07fb9ddc8eb12c8f6e5a7c6d",
+                "timestamp": "2026-12-21T08:12:28Z"
+            },
+            {
                 "version": "2.0.0.0",
                 "changelog": "Página de ajustes nueva, más corta: dónde, qué y de quién. Un solo bot, avisos generales para todos, usuarios con carta blanca y listas propias por usuario. Vista previa de los textos. La configuración de la 1.x se convierte sola; si había varios bots, se queda el primero activo.",
                 "targetAbi": "12.2.0.0",

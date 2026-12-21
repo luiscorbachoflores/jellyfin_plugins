@@ -52,10 +52,10 @@ PLUGINS = {
         description='Recomendación semanal.', overview='Recomendación semanal.',
         changelog='Entrada «Recomendación semanal» en el menú del panel de administración.'),
     'TelegramNotifications': dict(
-        name='Telegram Notifications', guid='1ffe58a6-bd7d-4c45-a662-e00a1005a1b8', version='2.0.0.0', category='Notifications', icon='telegram-notifications-icon.png',
+        name='Telegram Notifications', guid='1ffe58a6-bd7d-4c45-a662-e00a1005a1b8', version='2.1.0.0', category='Notifications', icon='telegram-notifications-icon.png',
         description='Avisos del servidor por Telegram: contenido nuevo, reproducción, usuarios, plugins y registro de actividad.',
         overview='Eliges qué se avisa en general, de quién (todos por defecto, con las excepciones que quieras) y, si hace falta, una lista propia para cada usuario. Textos editables con vista previa, proxy HTTP e importación desde Telegram Notifier.',
-        changelog='Página de ajustes nueva, más corta: dónde, qué y de quién. Un solo bot, avisos generales para todos, usuarios con carta blanca y listas propias por usuario. Vista previa de los textos. La configuración de la 1.x se convierte sola; si había varios bots, se queda el primero activo.'),
+        changelog='Avisa cuando alguien empieza o deja de ver un canal de Live TV, con el programa que se emite si hay guía.'),
 }
 
 root = os.getcwd()

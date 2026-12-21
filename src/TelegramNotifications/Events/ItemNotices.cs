@@ -8,6 +8,7 @@ using MediaBrowser.Controller.Entities.Audio;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.LiveTv;
 using MediaBrowser.Model.Entities;
 
 namespace Jellyfin.Plugin.TelegramNotifications.Events;
@@ -71,11 +72,16 @@ public static class ItemNotices
         return notice;
     }
 
-    /// <summary>Inicio, progreso o parada de una película o un episodio; null si es otra cosa.</summary>
+    /// <summary>Inicio, progreso o parada de una película o un episodio, e inicio o parada de un canal; null si es otra cosa.</summary>
     public static Notice? Playback(string action, PlaybackProgressEventArgs args)
     {
-        var kind = args.Item is null ? null : Kind(args.Item);
-        if (kind is not ("movie" or "episode"))
+        var kind = args.Item switch
+        {
+            null => null,
+            LiveTvChannel => action == "progress" ? null : "channel",
+            _ => Kind(args.Item),
+        };
+        if (kind is not ("movie" or "episode" or "channel"))
         {
             return null;
         }

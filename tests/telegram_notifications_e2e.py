@@ -217,6 +217,32 @@ def run_checks():
     wait("aviso de progreso", lambda: got("is watching"), 30)
     print("stop", call("POST", "/Sessions/Playing/Stopped", dict(play, PositionTicks=300_000_000), token)[0])
     print("visto", call("POST", f"/UserPlayedItems/{movie['Id']}", token=token)[0])
+
+    # un canal de Live TV con su guía
+    with open(f"{WORK}/media/tv.m3u", "w") as f:
+        f.write('#EXTM3U\n#EXTINF:-1 tvg-id="uno" tvg-name="Canal Uno",Canal Uno\nhttp://127.0.0.1:9/uno.ts\n')
+    stamp = lambda h: time.strftime("%Y%m%d%H%M%S +0000", time.gmtime(time.time() + h * 3600))  # noqa: E731
+    with open(f"{WORK}/media/guia.xml", "w") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?><tv><channel id="uno"><display-name>Canal Uno</display-name></channel>'
+                + "".join(f'<programme start="{stamp(a)}" stop="{stamp(z)}" channel="uno"><title>{n}</title></programme>'
+                          for a, z, n in ((-3, -1, "Programa anterior"), (-1, 2, "Telediario &amp; Co"), (2, 4, "Programa siguiente"))) + "</tv>")
+    print("sintonizador", call("POST", "/LiveTv/TunerHosts", {"Type": "m3u", "Url": "/media/tv.m3u"}, token)[0])
+    print("guía", call("POST", "/LiveTv/ListingProviders?validateListings=false&validateLogin=false",
+                       {"Type": "xmltv", "Path": "/media/guia.xml", "EnableAllTuners": True}, token)[0])
+    guide = next(x for x in call("GET", "/ScheduledTasks", token=token)[1] if x["Key"] == "RefreshGuide")
+    end = time.time() + 150
+    channel = None
+    while time.time() < end and not channel:
+        if call("GET", f"/ScheduledTasks/{guide['Id']}", token=token)[1]["State"] == "Idle":
+            call("POST", f"/ScheduledTasks/Running/{guide['Id']}", token=token)
+        time.sleep(2)
+        found = call("GET", "/LiveTv/Channels?addCurrentProgram=true", token=token)[1]["Items"]
+        channel = next((c for c in found if c.get("CurrentProgram")), None)
+    assert channel, f"sin canal o sin guía: {found}"
+    live = {"ItemId": channel["Id"], "PlaySessionId": "s2", "PositionTicks": 0}
+    print("canal", call("POST", "/Sessions/Playing", live, token)[0], call("POST", "/Sessions/Playing/Progress", live, token)[0],
+          call("POST", "/Sessions/Playing/Stopped", live, token)[0])
+
     tasks = call("GET", "/ScheduledTasks", token=token)[1]
     clean = next(t for t in tasks if "Log" in t["Key"] and "Activity" not in t["Key"])
     call("POST", f"/ScheduledTasks/Running/{clean['Id']}", token=token)
@@ -245,6 +271,7 @@ def run_checks():
         "prueba": "Telegram Notifications test message", "plantilla con HTML roto": "ROTA ana", "acceso fallido": "Failed login",
         "acceso correcto": "logged in", "sesión": "opened a session", "película nueva": "New movie",
         "enlace con la URL pública": "http://ver.ejemplo/web/#/details", "plantilla con campos antiguos": "LEGACY admin Prueba 0:01:00",
+        "canal con lo que emite": "is watching live TV\nCanal Uno\nTelediario &amp; Co\n", "canal parado": "stopped watching live TV\nCanal Uno",
         "progreso": "25% watched", "parado": "50% watched", "visto": "marked as watched",
         "tarea": "Task finished", "borrada": "Movie removed", "episodios agrupados": "2 episodes",
         "contraseña": "has a new password", "usuario borrado": "User deleted", "actividad": "📝",

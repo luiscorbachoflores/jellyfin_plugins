@@ -179,7 +179,8 @@
         + rows.map(function (r) {
           var mine = list.filter(function (e) { return e.Label === r; });
           return line(r, columns.map(function (c) {
-            return '<td>' + tick(mine.find(function (e) { return e.Column === c; }), r + ', ' + c) + '</td>';
+            var e = mine.find(function (x) { return x.Column === c; });   // un canal no tiene progreso
+            return '<td>' + (e ? tick(e, r + ', ' + c) : '') + '</td>';
           }), master(mine, 'All ' + r));
         }).join('')
         + line('All', columns.map(function (c) {
