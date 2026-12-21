@@ -456,6 +456,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.0.1.0",
+                "changelog": "Una cuenta desactivada ya no entra aunque conserve una sesión abierta, y solo avisa de la visita quien puede ver el resumen.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/wrapped-v1.0.1.0/Wrapped_12.2.0.zip",
+                "checksum": "287992586d11aa0cadec190058355d56",
+                "timestamp": "2026-12-21T11:11:02Z"
+            },
+            {
                 "version": "1.0.0.0",
                 "changelog": "Primera versión.",
                 "targetAbi": "12.2.0.0",
