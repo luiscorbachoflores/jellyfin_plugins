@@ -60,12 +60,10 @@
         + '#wrappedStage .wrLoad.wrGone{opacity:0;pointer-events:none}'
         + '#wrappedStage .wrBucket{position:relative;width:112px;height:152px}'
         + '#wrappedStage .wrBucket svg{position:absolute;display:block;overflow:visible}'
-        + '#wrappedStage .wrCloud{left:0;top:0;width:100%;height:36%;transform-origin:50% 100%;animation:wrFill 2.6s cubic-bezier(.5,0,.3,1) infinite}'
-        + '#wrappedStage .wrHalfL{left:0;bottom:0;width:50%;height:64%}#wrappedStage .wrHalfR{right:0;bottom:0;width:50%;height:64%}'
-        + '#wrappedStage .wrKernel{width:16px;height:16px;left:calc(50% - 8px + var(--x));top:30%;opacity:0;animation:wrPop 1.3s cubic-bezier(.2,.7,.3,1) infinite;animation-delay:var(--d)}'
-        + '@keyframes wrFill{0%{transform:scaleY(.12)}70%,85%{transform:scaleY(1)}100%{transform:scaleY(.12)}}'
+        + '#wrappedStage .wrIcon{left:0;bottom:0;width:100%;height:100%}'
+        + '#wrappedStage .wrKernel{width:16px;height:16px;left:calc(50% - 8px + var(--x));top:6%;opacity:0;animation:wrPop 1.3s cubic-bezier(.2,.7,.3,1) infinite;animation-delay:var(--d)}'
         + '@keyframes wrPop{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}55%{transform:translate(var(--x),-74px) scale(1)}100%{opacity:0;transform:translate(calc(var(--x) * 1.6),-20px) scale(.8)}}'
-        + '@media (prefers-reduced-motion:reduce){#wrappedStage .wrCloud,#wrappedStage .wrKernel{animation:none}#wrappedStage .wrKernel{display:none}}';
+        + '@media (prefers-reduced-motion:reduce){#wrappedStage .wrKernel{animation:none}#wrappedStage .wrKernel{display:none}}';
 
     function loader(box) {
         if (!document.getElementById('wrappedLoaderCss')) {
@@ -93,8 +91,8 @@
             [[-34, 0], [18, .35], [-8, .7], [30, 1], [-22, 1.15]].forEach(function (k) {
                 if (art.kernel) { html += art.kernel(null, 'wrKernel').replace('<svg', '<svg style="--x:' + k[0] + 'px;--d:' + k[1] + 's"'); }
             });
-            if (art.cloud) { html += art.cloud(null, 'wrCloud'); }
-            if (art.halfLeft) { html += art.halfLeft(null, 'wrHalfL') + art.halfRight(null, 'wrHalfR'); }
+            // el icono, entero y quieto: el logo no se deforma; lo que se mueve son las palomitas
+            if (art.icon) { html += art.icon(null, 'wrIcon'); }
             bucket.innerHTML = html;
         }, function () { /* sin dibujos queda el texto */ });
         return wait;
