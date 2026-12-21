@@ -84,6 +84,12 @@
     "text": "Carátula de {titulo}"
   },
   {
+    "key": "carga.texto",
+    "section": "General",
+    "label": "Texto mientras se prepara el resumen",
+    "text": "Llenando el cubo de palomitas…"
+  },
+  {
     "key": "apertura.aria",
     "section": "Apertura",
     "label": "Descripción accesible de la pantalla de apertura",

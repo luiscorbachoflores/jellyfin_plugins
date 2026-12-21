@@ -52,10 +52,10 @@ PLUGINS = {
         description='Recomendación semanal.', overview='Recomendación semanal.',
         changelog='Entrada «Recomendación semanal» en el menú del panel de administración.'),
     'Wrapped': dict(
-        name='Wrapped', guid='8e2f6b57-3c1d-4a90-b7e4-51d0a9c6f2e8', version='1.0.1.0', category='General', icon='wrapped-icon.png',
+        name='Wrapped', guid='8e2f6b57-3c1d-4a90-b7e4-51d0a9c6f2e8', version='1.0.2.0', category='General', icon='wrapped-icon.png',
         description='El resumen del año de cada usuario en /wrapped, con anuncio en la portada.',
         overview='Cuántas pelis y series ha visto cada persona, las más populares que ha visto y las que se ha perdido, series recomendadas por sus gustos, el día que más vio y su puesto entre quienes más usan el servidor. Cada uno ve el suyo; el administrador tiene los datos de todos en una tabla. Necesita Playback Reporting.',
-        changelog='Una cuenta desactivada ya no entra aunque conserve una sesión abierta, y solo avisa de la visita quien puede ver el resumen.'),
+        changelog='Mientras se prepara el resumen sale un cubo llenándose de palomitas, en vez de la pantalla en negro, y los datos se empiezan a calcular al ver el anuncio.'),
     'TelegramNotifications': dict(
         name='Telegram Notifications', guid='1ffe58a6-bd7d-4c45-a662-e00a1005a1b8', version='2.2.0.0', category='Notifications', icon='telegram-notifications-icon.png',
         description='Avisos del servidor por Telegram: contenido nuevo, reproducción, usuarios, plugins y registro de actividad.',
