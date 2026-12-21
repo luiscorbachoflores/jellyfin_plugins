@@ -6,7 +6,7 @@
     }
     window.__blogLoaded = true;
 
-    // Blog de la Titoteca. Pantalla propia en #/blog que se pinta dentro de la ruta comodin de
+    // Blog compartido. Pantalla propia en #/blog que se pinta dentro de la ruta comodin de
     // jellyfin-web (#fallbackPage / FallbackRoute). Principios: nunca tocar ni borrar los nodos de
     // React (solo se anade un <div data-blog-root> como ultimo hijo), un unico MutationObserver
     // agrupado en requestAnimationFrame, CSS acotado a [data-blog-root] y a html.blogRoute,
@@ -22,7 +22,7 @@
     var AUTOSAVE_MS = 1600;
     var COVER_MAX_SIDE = 1600;
 
-    // Hereda los colores de la Titoteca (--tt-*) si existen; si no, cae a los de Jellyfin.
+    // Hereda los del tema del servidor (--tt-*) si existen; si no, cae a los de Jellyfin.
     var R = '[data-blog-root]';
     var VARS = [
         '--b-ink:var(--tt-ink,var(--jf-palette-text-primary,#ebebeb))',

@@ -19,8 +19,8 @@ public class LinkPolicyTests
     [Fact]
     public void HttpsLink_IsAccepted()
     {
-        Assert.True(LinkPolicy.TryNormalize("  https://recap.titoteca.net/2026  ", out var link, out _));
-        Assert.Equal("https://recap.titoteca.net/2026", link);
+        Assert.True(LinkPolicy.TryNormalize("  https://recap.example.com/2026  ", out var link, out _));
+        Assert.Equal("https://recap.example.com/2026", link);
     }
 
     [Theory]

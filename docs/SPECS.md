@@ -252,13 +252,13 @@ En el contenedor POC: crear mensaje broadcast y dirigido, comprobar que un usuar
 **Estado:** ready (decisión de diseño cerrada 2026-11-04)
 
 **Problema / motivación**
-Avisar a todos los usuarios de que su recap anual está listo en `recap.titoteca.net`, con un aviso visible al entrar en Jellyfin.
+Avisar a todos los usuarios de que su recap anual está listo en `recap.example.com`, con un aviso visible al entrar en Jellyfin.
 
 **Decisión:** no se construye como plugin aparte. Se detectó que es un subconjunto de AdminMessages (0002): un mensaje broadcast (sin `TargetUserIds`) con el campo `Link` opcional ya añadido ahí. Evita duplicar controller/repositorio/inyección JS por una funcionalidad casi idéntica.
 
-**Cómo se usa en la práctica:** cuando el recap esté listo, el admin crea un mensaje en AdminMessages sin destinatarios (broadcast) con `Link` = URL de `recap.titoteca.net`. No requiere cambios de código adicionales sobre lo ya especificado en 0002.
+**Cómo se usa en la práctica:** cuando el recap esté listo, el admin crea un mensaje en AdminMessages sin destinatarios (broadcast) con `Link` = URL de `recap.example.com`. No requiere cambios de código adicionales sobre lo ya especificado en 0002.
 
-**Fuera de alcance (de jellyfin_plugins, en cualquier caso):** `recap.titoteca.net` en sí — sitio aparte con login propio contra `/Users/AuthenticateByName` del Jellyfin real, scroll-scrubbing con `<canvas>`, narrativa de dos actos (cine/tele) + insignia privada. Brainstorming ya cerrado (narrativa, paleta oscura cálida + teal retro, tipografías Anton/Space Mono/Work Sans, spike visual aprobado), datos de Playback Reporting verificados (2309 registros). Pendiente: documento de diseño formal y luego implementación — es un proyecto propio, no parte de este repo.
+**Fuera de alcance (de jellyfin_plugins, en cualquier caso):** `recap.example.com` en sí — sitio aparte con login propio contra `/Users/AuthenticateByName` del Jellyfin real, scroll-scrubbing con `<canvas>`, narrativa de dos actos (cine/tele) + insignia privada. Brainstorming ya cerrado (narrativa, paleta oscura cálida + teal retro, tipografías Anton/Space Mono/Work Sans, spike visual aprobado), datos de Playback Reporting verificados (2309 registros). Pendiente: documento de diseño formal y luego implementación — es un proyecto propio, no parte de este repo.
 
 ---
 

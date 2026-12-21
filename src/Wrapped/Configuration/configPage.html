@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resumen del año</title>
+</head>
+<body>
+    <div id="WrappedConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="WrappedConfigForm">
+                    <h2>Resumen del año</h2>
+                    <p>Cada persona ve el suyo en <code>/wrapped</code>, desde el anuncio de la portada o desde el menú de su perfil.</p>
+                    <fieldset style="border:0;margin:0 0 1.5em;padding:0">
+                        <legend class="inputLabel" style="padding:0">Quién lo ve</legend>
+                        <label class="wrRadio"><input type="radio" name="WrappedAudience" value="Nobody" /> <span>Nadie todavía</span></label>
+                        <label class="wrRadio"><input type="radio" name="WrappedAudience" value="Pilot" /> <span>Solo el piloto, las personas que marques abajo</span></label>
+                        <label class="wrRadio"><input type="radio" name="WrappedAudience" value="Everyone" /> <span>Todos</span></label>
+                        <div class="fieldDescription">Quien no lo ve no tiene ni el anuncio ni la entrada en su menú, y <code>/wrapped</code> le dice que todavía no ha llegado. Tú siempre puedes <a is="emby-linkbutton" class="button-link" href="#/wrapped">entrar a verlo</a>.</div>
+                    </fieldset>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="text" id="WrappedTitle" label="Título" required maxlength="60" />
+                        <div class="fieldDescription">{año} se cambia por el año.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="WrappedYear" label="Año" required min="2000" max="2200" />
+                    </div>
+                    <details class="wrMore">
+                        <summary>Nombre, logo y colores</summary>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="text" id="WrappedServer" label="Nombre del servidor" maxlength="40" />
+                            <div class="fieldDescription">Tal como suena dentro de una frase, por ejemplo «la Filmoteca». Vacío, el nombre que tiene en Jellyfin.</div>
+                        </div>
+                        <div class="inputContainer">
+                            <span class="inputLabel">Logo</span>
+                            <img id="WrappedLogo" alt="Logo elegido" hidden style="display:block;max-height:4em;max-width:100%;margin:.5em 0" />
+                            <input type="file" id="WrappedLogoFile" accept="image/png,image/svg+xml,image/webp,image/jpeg" aria-label="Elegir logo" />
+                            <button is="emby-button" type="button" class="raised" id="WrappedLogoClear"><span>Quitar</span></button>
+                            <div class="fieldDescription" id="WrappedLogoNote">Hasta 300 KB, mejor con fondo transparente. Sin logo se escribe el nombre.</div>
+                        </div>
+                        <div class="wrColors">
+                            <label><input type="color" id="WrappedAccent" /> Principal</label>
+                            <label><input type="color" id="WrappedSecond" /> Secundario</label>
+                            <label><input type="color" id="WrappedDark" /> Oscuro</label>
+                            <label><input type="color" id="WrappedLight" /> Claro</label>
+                        </div>
+                    </details>
+                    <details class="wrMore">
+                        <summary>Textos</summary>
+                        <p class="fieldDescription">Puedes usar {usuario}, {servidor}, {titulo}, {año}, {n}, {puesto}, {horas} y {dia}, y poner *entre asteriscos* lo que quieras resaltar. Una frase vacía no sale.</p>
+                        <div id="WrappedTexts">Cargando…</div>
+                    </details>
+                    <button is="emby-button" type="submit" class="raised button-submit block"><span>Guardar</span></button>
+                </form>
+
+                <h2 class="sectionTitle" style="margin-top:2em">Los datos de cada persona</h2>
+                <p class="fieldDescription">Solo cuenta lo que se ha reproducido aquí, no lo marcado a mano. El puesto sale de las horas. Desmarca «Cuenta» en las cuentas que no son de nadie, como la de una tele compartida. Los cambios se aplican al guardar.</p>
+                <div id="WrappedUsers" style="overflow-x:auto">Cargando…</div>
+            </div>
+        </div>
+        <style>
+            .wrMore { margin-bottom: 1.5em; border-top: 1px solid rgba(128, 128, 128, .25); }
+            .wrMore > summary { cursor: pointer; padding: .9em 0; font-weight: 600; }
+            .wrMore details > summary { cursor: pointer; padding: .6em 0; }
+            .wrColors { display: flex; flex-wrap: wrap; gap: 1em 1.6em; margin-bottom: 1.4em; }
+            .wrColors label { display: flex; align-items: center; gap: .5em; cursor: pointer; }
+            .wrText { display: grid; grid-template-columns: 1fr auto; gap: .3em .8em; margin: 0 0 1em; }
+            .wrText label { grid-column: 1 / -1; }
+            .wrText input { min-width: 0; font: inherit; padding: .5em; }
+            .wrText button { visibility: hidden; }
+            .wrText.changed button { visibility: visible; }
+            .wrRadio { display: block; padding: .5em 0; cursor: pointer; }
+            #WrappedUsers.noPilot .wrPilot { display: none; }
+            #WrappedUsers table { border-collapse: collapse; width: 100%; }
+            #WrappedUsers th, #WrappedUsers td { padding: .55em .8em .55em 0; text-align: right; border-bottom: 1px solid rgba(128, 128, 128, .25); vertical-align: top; }
+            #WrappedUsers th:nth-child(2), #WrappedUsers td:nth-child(2) { text-align: left; }
+            #WrappedUsers td { font-variant-numeric: tabular-nums; }
+            #WrappedUsers summary { cursor: pointer; }
+            #WrappedUsers dl { margin: .6em 0 .2em; max-width: 46em; }
+            #WrappedUsers dt { opacity: .7; margin-top: .5em; }
+            #WrappedUsers dd { margin: 0; }
+        </style>
+        <script type="text/javascript">
+            (function () {
+                var pluginId = "8e2f6b57-3c1d-4a90-b7e4-51d0a9c6f2e8";
+                var page = document.querySelector("#WrappedConfigPage");
+                function $(s) { return page.querySelector(s); }
+                function make(tag, text) { var n = document.createElement(tag); if (text !== undefined) { n.textContent = text; } return n; }
+
+                function names(list) { return list.map(function (t) { return t.Name + (t.Year ? " (" + t.Year + ")" : ""); }).join(", ") || "Nada"; }
+
+                function row(u) {
+                    var tr = make("tr");
+                    tr.appendChild(make("td", u.Rank ? u.Rank + ".º" : "–"));
+                    var who = make("td"), more = make("details"), dl = make("dl");
+                    more.appendChild(make("summary", u.User));
+                    [["Pelis populares que ha visto", u.Movies.Top], ["Pelis populares que no ha visto", u.Movies.Missed],
+                     ["Series populares que ha visto", u.Series.Top], ["Series que le recomendamos", u.Series.ForYou]].forEach(function (p) {
+                        dl.appendChild(make("dt", p[0])); dl.appendChild(make("dd", names(p[1])));
+                    });
+                    if (u.Day) {
+                        dl.appendChild(make("dt", "El día que más vio"));
+                        dl.appendChild(make("dd", u.Day.Date.split("-").reverse().join("/") + ", " + String(u.Day.Hours).replace(".", ",") + " h. " + names(u.Day.Titles)));
+                    }
+                    more.appendChild(dl); who.appendChild(more); tr.appendChild(who);
+                    [u.Movies.Count, u.Series.Count, u.Episodes, String(u.Hours).replace(".", ",")].forEach(function (v) { tr.appendChild(make("td", v)); });
+                    tick(tr, u, "Cuenta", !u.Excluded, "data-user");
+                    tick(tr, u, "Piloto", u.Pilot, "data-pilot").className = "wrPilot";
+                    return tr;
+                }
+
+                function tick(tr, u, label, checked, attribute) {
+                    var cell = make("td"), box = make("input");
+                    box.type = "checkbox"; box.checked = checked; box.setAttribute(attribute, u.UserId); box.setAttribute("aria-label", label + " " + u.User);
+                    cell.appendChild(box); tr.appendChild(cell);
+                    return cell;
+                }
+
+                function ids(attribute, checked) {
+                    return Array.prototype.filter.call(page.querySelectorAll("[" + attribute + "]"), function (b) { return b.checked === checked; }).map(function (b) { return b.getAttribute(attribute); });
+                }
+
+                function audience() { var r = $("[name=WrappedAudience]:checked"); return r ? r.value : "Nobody"; }
+                function syncPilot() { $("#WrappedUsers").classList.toggle("noPilot", audience() !== "Pilot"); }
+
+                var logo = "";
+                function showLogo(data) { logo = data || ""; $("#WrappedLogo").hidden = !logo; if (logo) { $("#WrappedLogo").src = logo; } }
+
+                function loadTexts(changes) {
+                    var host = $("#WrappedTexts"), changed = {};
+                    changes.forEach(function (c) { changed[c.Key] = c.Text; });
+                    fetch(ApiClient.serverAddress() + "/Wrapped/Admin/Texts", { headers: { Authorization: 'MediaBrowser Token="' + ApiClient.accessToken() + '"' } }).then(function (r) {
+                        return r.ok ? r.json() : Promise.reject(r.status);
+                    }).then(function (texts) {
+                        var groups = {};
+                        host.textContent = "";
+                        texts.forEach(function (t, i) {
+                            if (!groups[t.Section]) { groups[t.Section] = make("details"); groups[t.Section].appendChild(make("summary", t.Section)); host.appendChild(groups[t.Section]); }
+                            var line = make("div"), label = make("label", t.Label), input = make("input"), back = make("button", "Restaurar");
+                            line.className = "wrText"; input.type = "text"; input.id = "WrappedText" + i; label.htmlFor = input.id; back.type = "button";
+                            input.value = changed[t.Key] === undefined ? t.Text : changed[t.Key];
+                            input.setAttribute("data-key", t.Key); input.setAttribute("data-default", t.Text);
+                            function mark() { line.classList.toggle("changed", input.value !== t.Text); }
+                            input.addEventListener("input", mark); mark();
+                            back.addEventListener("click", function () { input.value = t.Text; mark(); input.focus(); });
+                            line.appendChild(label); line.appendChild(input); line.appendChild(back); groups[t.Section].appendChild(line);
+                        });
+                    }).catch(function () { host.textContent = "No se pudieron cargar los textos."; });
+                }
+
+                function loadUsers() {
+                    var host = $("#WrappedUsers");
+                    fetch(ApiClient.serverAddress() + "/Wrapped/Admin/Users", { headers: { Authorization: 'MediaBrowser Token="' + ApiClient.accessToken() + '"' } }).then(function (r) {
+                        return r.ok ? r.json() : Promise.reject(r.status);
+                    }).then(function (d) {
+                        host.textContent = "";
+                        if (!d.HasHistory) { host.textContent = "No hay historial. Hace falta el plugin Playback Reporting, que es quien lo guarda."; return; }
+                        var table = make("table"), head = make("tr");
+                        ["Puesto", "Persona", "Pelis", "Series", "Episodios", "Horas", "Cuenta", "Piloto"].forEach(function (t) { head.appendChild(make("th", t)); });
+                        head.lastChild.className = "wrPilot";
+                        table.appendChild(head);
+                        d.Users.forEach(function (u) { table.appendChild(row(u)); });
+                        host.appendChild(table);
+                    }).catch(function () { host.textContent = "No se pudieron cargar los datos."; });
+                }
+
+                page.addEventListener("pageshow", function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (c) {
+                        $("[name=WrappedAudience][value=" + c.Audience + "]").checked = true; syncPilot();
+                        $("#WrappedTitle").value = c.Title; $("#WrappedYear").value = c.Year;
+                        $("#WrappedServer").value = c.ServerName; showLogo(c.Logo);
+                        $("#WrappedAccent").value = c.AccentColor; $("#WrappedSecond").value = c.SecondColor; $("#WrappedDark").value = c.DarkColor; $("#WrappedLight").value = c.LightColor;
+                        loadTexts(c.Texts);
+                        Dashboard.hideLoadingMsg();
+                    });
+                    loadUsers();
+                });
+
+                Array.prototype.forEach.call(page.querySelectorAll("[name=WrappedAudience]"), function (r) { r.addEventListener("change", syncPilot); });
+
+                $("#WrappedLogoClear").addEventListener("click", function () { showLogo(""); $("#WrappedLogoFile").value = ""; });
+                $("#WrappedLogoFile").addEventListener("change", function () {
+                    var file = this.files[0], reader = new FileReader();
+                    if (!file) { return; }
+                    if (file.size > 300 * 1024) { $("#WrappedLogoNote").textContent = "Esa imagen pesa más de 300 KB. Prueba con una más pequeña."; this.value = ""; return; }
+                    reader.onload = function () { showLogo(reader.result); };
+                    reader.readAsDataURL(file);
+                });
+
+                $("#WrappedConfigForm").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (c) {
+                        c.Audience = audience(); c.Title = $("#WrappedTitle").value.trim(); c.Year = parseInt($("#WrappedYear").value, 10);
+                        c.ServerName = $("#WrappedServer").value.trim(); c.Logo = logo;
+                        c.AccentColor = $("#WrappedAccent").value; c.SecondColor = $("#WrappedSecond").value; c.DarkColor = $("#WrappedDark").value; c.LightColor = $("#WrappedLight").value;
+                        if ($("[data-key]")) {
+                            c.Texts = Array.prototype.filter.call(page.querySelectorAll("[data-key]"), function (i) { return i.value !== i.getAttribute("data-default"); }).map(function (i) { return { Key: i.getAttribute("data-key"), Text: i.value }; });
+                        }
+                        if ($("[data-user]")) { c.ExcludedUserIds = ids("data-user", false); c.PilotUserIds = ids("data-pilot", true); }
+                        return ApiClient.updatePluginConfiguration(pluginId, c);
+                    }).then(function (r) { Dashboard.processPluginConfigurationUpdateResult(r); loadUsers(); });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

@@ -67,6 +67,7 @@ public static class EventCatalog
         new EventType("blog.post", Plugins, "Blog: post published", "✍️ <b>{user}</b> published on the blog\n{text}") { Personal = true, ActivityType = "BlogPostPublished" },
         new EventType("blog.comment", Plugins, "Blog: new comment", "💬 <b>{user}</b> commented on “{detail}”\n{text}") { Personal = true, ActivityType = "BlogCommentAdded" },
         new EventType("review.added", Plugins, "Reviews: new review", "⭐ <b>{user}</b> reviewed\n{series} {code} {name}\n{detail}\n\n{text}") { Personal = true, ActivityType = "ReviewAdded" },
+        new EventType("wrapped.opened", Plugins, "Wrapped: someone opened their recap", "🍿 <b>{user}</b> is watching their recap\n{detail}") { Personal = true, ActivityType = "WrappedOpened" },
 
         // Los de seguridad (acceso fallido, bloqueo, alta y baja) no son Personal: avisan también de quien tiene carta blanca.
         new EventType("auth.ok", Access, "Login", "🔓 <b>{user}</b> logged in\n{device} · {client}\n{ip}") { Personal = true },

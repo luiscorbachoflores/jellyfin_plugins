@@ -191,12 +191,12 @@ public class AdminMessagesRepositoryTests : IDisposable
     [Fact]
     public void Add_WithLink_PersistsLinkEverywhere()
     {
-        var record = _repository.Add("admin-1", "Recap anual", "Ya está listo", "https://recap.titoteca.net", Array.Empty<string>());
+        var record = _repository.Add("admin-1", "Recap anual", "Ya está listo", "https://recap.example.com", Array.Empty<string>());
 
-        Assert.Equal("https://recap.titoteca.net", record.Link);
-        Assert.Equal("https://recap.titoteca.net", _repository.GetById(record.Id)!.Link);
-        Assert.Equal("https://recap.titoteca.net", _repository.GetForUser("alice").Single().Link);
-        Assert.Equal("https://recap.titoteca.net", _repository.GetAll().Single().Link);
+        Assert.Equal("https://recap.example.com", record.Link);
+        Assert.Equal("https://recap.example.com", _repository.GetById(record.Id)!.Link);
+        Assert.Equal("https://recap.example.com", _repository.GetForUser("alice").Single().Link);
+        Assert.Equal("https://recap.example.com", _repository.GetAll().Single().Link);
     }
 
     [Fact]
