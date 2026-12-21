@@ -64,6 +64,8 @@
         '<circle cx="68" cy="112" r="42"/>' +
         '<circle cx="112" cy="74" r="44"/>' +
         '<circle cx="212" cy="76" r="74"/>' +
+        '<circle cx="148" cy="114" r="26"/>' +
+        '<rect x="60" y="95" width="240" height="60"/>' +
         '<circle cx="268" cy="96" r="46"/>' +
         '<circle cx="306" cy="126" r="28"/>' +
         '<circle cx="332" cy="146" r="22"/>' +
@@ -105,12 +107,23 @@
       '</span>';
   }
 
+
+  // Icono completo de una pieza: nube y cubo juntos, para usarlo quieto (anuncio de la portada).
+  function icon(fill, cls) {
+    var c = cls ? ' class="' + esc(cls) + '"' : '';
+    return '<svg' + c + ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 490" aria-hidden="true" focusable="false" shape-rendering="geometricPrecision">' +
+      '<svg x="0" y="0" width="360" height="157" viewBox="0 0 360 156" preserveAspectRatio="none">' + cloud(null).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</svg>' +
+      '<svg x="0" y="170" width="360" height="320" viewBox="0 0 360 320">' + bucket(null).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</svg>' +
+      '</svg>';
+  }
+
   window.WRAPPED_ART = {
     halfLeft: halfLeft,
     halfRight: halfRight,
     bucket: bucket,
     cloud: cloud,
     kernel: kernel,
-    logo: logo
+    logo: logo,
+    icon: icon
   };
 })();

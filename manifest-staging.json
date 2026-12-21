@@ -456,6 +456,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.0.3.0",
+                "changelog": "La apertura convierte el icono en el logotipo del servidor si el diseño lo trae, las palomitas llueven y saltan, el logo siempre termina en su forma original y la espera muestra el icono entero.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/wrapped-v1.0.3.0/Wrapped_12.2.0.zip",
+                "checksum": "8b7e80eb31d197ce724938f405f22c28",
+                "timestamp": "2026-12-21T13:57:43Z"
+            },
+            {
                 "version": "1.0.2.0",
                 "changelog": "Mientras se prepara el resumen sale un cubo llenándose de palomitas, en vez de la pantalla en negro, y los datos se empiezan a calcular al ver el anuncio.",
                 "targetAbi": "12.2.0.0",
