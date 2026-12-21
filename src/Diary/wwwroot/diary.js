@@ -797,7 +797,7 @@
         node.setAttribute(MENU_ATTR, 'menu');
         node.removeAttribute('data-watchlist');
         node.setAttribute('href', '#/diary');
-        ['role', 'tabindex'].forEach(function (a) { if (anchor.hasAttribute(a)) { node.setAttribute(a, anchor.getAttribute(a)); } });
+        ['role', 'tabindex', 'style'].forEach(function (a) { if (anchor.hasAttribute(a)) { node.setAttribute(a, anchor.getAttribute(a)); } });
         if (iconKind === 'svg') {
             var svg = node.querySelector('svg');
             if (svg) { svg.removeAttribute('data-testid'); svg.setAttribute('viewBox', '0 0 24 24'); svg.innerHTML = '<path d="' + BOOK_PATH + '"></path>'; }
@@ -840,7 +840,7 @@
 
     function injectMenu() {
         var modern = document.querySelector('#app-user-menu a[href*="mypreferencesmenu"]');
-        if (modern && modern.parentNode) { ensureMenuEntry(modern, 'svg'); return; }
+        if (modern && modern.parentNode) { ensureMenuEntry(modern, 'svg'); } // está siempre, aunque plegado: no quita la de los ajustes
         var anchors = document.querySelectorAll('a.lnkUserProfile');
         for (var i = 0; i < anchors.length; i++) {
             var a = anchors[i];

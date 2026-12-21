@@ -316,6 +316,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.0.2.0",
+                "changelog": "«Mi diario» sale siempre en los ajustes del usuario, no solo en el menú de arriba, y su línea ocupa todo el ancho, como las demás.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/diary-v1.0.2.0/Diary_12.2.0.zip",
+                "checksum": "5a7898acabc5061c10f7969b1849da64",
+                "timestamp": "2026-12-21T09:10:56Z"
+            },
+            {
                 "version": "1.0.1.0",
                 "changelog": "Borrar una entrada ahora pide confirmación en pantalla (Sí, borrar o No) en vez de pulsar dos veces, muestra el error si el servidor falla quita la fila al momento y las importadas que borras ya no vuelven a aparecer al importar de nuevo.",
                 "targetAbi": "12.2.0.0",
