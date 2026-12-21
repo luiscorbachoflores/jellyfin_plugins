@@ -121,6 +121,12 @@ public class WrappedController : ControllerBase
             return Unauthorized();
         }
 
+        // Solo quien puede verlo: si no, cualquiera podría provocar avisos.
+        if (!Config.IsFor(user.Id) && !IsAdmin(user))
+        {
+            return NotFound();
+        }
+
         var now = DateTime.UtcNow;
         if (LastOpened.TryGetValue(user.Id, out var last) && now - last < SameVisit)
         {
@@ -199,7 +205,9 @@ public class WrappedController : ControllerBase
     private async Task<User?> SessionUser()
     {
         var auth = await _authorization.GetAuthorizationInfo(Request).ConfigureAwait(false);
-        return auth.IsAuthenticated && !auth.IsApiKey ? auth.User : null;
+        // Una cuenta desactivada puede conservar una sesión abierta de antes.
+        var user = auth.IsAuthenticated && !auth.IsApiKey ? auth.User : null;
+        return user is null || user.Permissions.Any(p => p.Kind == PermissionKind.IsDisabled && p.Value) ? null : user;
     }
 
     private static HashSet<Guid> Ids(IEnumerable<string> ids) => ids.Select(i => Guid.TryParse(i, out var g) ? g : Guid.Empty).ToHashSet();
