@@ -57,6 +57,9 @@ public static class EventCatalog
         new EventType("movie.stop", Playback, "Movies", "⏹ <b>{user}</b> stopped watching\n{name} ({year})\n{progress}") { Column = "Stop", Personal = true },
         new EventType("episode.stop", Playback, "Episodes", "⏹ <b>{user}</b> stopped watching\n{series} {code} {name}\n{progress}") { Column = "Stop", Personal = true },
 
+        new EventType("channel.play", Playback, "Live TV", "📡 <b>{user}</b> is watching live TV\n{name}\n{program}\n{device}") { Column = "Start", Personal = true },
+        new EventType("channel.stop", Playback, "Live TV", "📡 <b>{user}</b> stopped watching live TV\n{name}") { Column = "Stop", Personal = true },
+
         // Otros plugins. No se les conoce: solo se lee su entrada en el registro de actividad, así que pueden faltar.
         new EventType("jellyask.request", Plugins, "JellyAsk: title requested", "🙋 <b>{user}</b> is asking for\n{text}") { Personal = true, ActivityType = "JellyAskRequest" },
         new EventType("watchlist.added", Plugins, "Watchlist: title added", "🔖 <b>{user}</b> added to their watchlist\n{name} ({year})\n{link}") { Personal = true, ActivityType = "WatchlistAdded" },

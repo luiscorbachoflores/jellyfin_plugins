@@ -1,15 +1,19 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
+using Jellyfin.Data.Enums;
 using Jellyfin.Data.Events;
 using Jellyfin.Data.Events.Users;
 using Jellyfin.Plugin.TelegramNotifications.Core;
 using MediaBrowser.Common.Updates;
 using MediaBrowser.Controller.Authentication;
+using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Events;
 using MediaBrowser.Controller.Events.Authentication;
 using MediaBrowser.Controller.Events.Session;
 using MediaBrowser.Controller.Events.Updates;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.LiveTv;
 using MediaBrowser.Model.Updates;
 
 namespace Jellyfin.Plugin.TelegramNotifications.Events;
@@ -34,9 +38,11 @@ public class ServerConsumers :
     IEventConsumer<InstallationFailedEventArgs>
 {
     private readonly Dispatcher _dispatcher;
+    private readonly ILibraryManager _library;
 
-    public ServerConsumers(Dispatcher dispatcher)
+    public ServerConsumers(Dispatcher dispatcher, ILibraryManager library)
     {
+        _library = library;
         _dispatcher = dispatcher;
     }
 
@@ -98,10 +104,29 @@ public class ServerConsumers :
     {
         if (ItemNotices.Playback(action, args) is { } notice)
         {
+            if (args.Item is LiveTvChannel channel)
+            {
+                notice.With("program", OnAir(channel));
+            }
+
             _dispatcher.Publish(notice);
         }
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>Lo que emite ahora el canal según la guía; null si no hay guía.</summary>
+    private string? OnAir(LiveTvChannel channel)
+    {
+        var now = DateTime.UtcNow;
+        return _library.GetItemList(new InternalItemsQuery
+        {
+            IncludeItemTypes = new[] { BaseItemKind.LiveTvProgram },
+            ChannelIds = new[] { channel.Id },
+            MaxStartDate = now,
+            MinEndDate = now,
+            Limit = 1,
+        }).FirstOrDefault()?.Name;
     }
 
     private static Notice Session(string key, string? user, string? device, string? client, string? ip) =>
