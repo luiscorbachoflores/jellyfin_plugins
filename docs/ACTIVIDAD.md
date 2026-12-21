@@ -15,6 +15,7 @@ Panel de control → Actividad.
 | `BlogPostPublished` | Blog | – | – | título de la entrada |
 | `BlogCommentAdded` | Blog | – | título de la entrada | el comentario |
 | `ReviewAdded` | Reviews | el título | nota (`4.5/5`) | la reseña |
+| `WrappedOpened` | Wrapped | – | título del resumen | – |
 
 `UserId` es quien lo hace. El nombre de la entrada (`Name`) es una frase completa, para que se entienda en el panel.
 

@@ -1,0 +1,716 @@
+[
+  {
+    "key": "anuncio.aria",
+    "section": "Anuncio",
+    "label": "Descripción accesible del anuncio en portada",
+    "text": "Anuncio de tu resumen anual"
+  },
+  {
+    "key": "anuncio.ocultar_aria",
+    "section": "Anuncio",
+    "label": "Texto accesible del botón para ocultar el anuncio",
+    "text": "Ocultar anuncio"
+  },
+  {
+    "key": "anuncio.antes",
+    "section": "Anuncio",
+    "label": "Etiqueta encima del título en el anuncio",
+    "text": "Ya están aquí"
+  },
+  {
+    "key": "anuncio.subtitulo",
+    "section": "Anuncio",
+    "label": "Subtítulo antes del nombre del usuario en el anuncio",
+    "text": "Tu repaso de cine y series"
+  },
+  {
+    "key": "anuncio.boton",
+    "section": "Anuncio",
+    "label": "Botón para abrir el resumen desde el anuncio",
+    "text": "Abrir resumen"
+  },
+  {
+    "key": "general.pagina_titulo",
+    "section": "General",
+    "label": "Título de la pestaña del navegador",
+    "text": "{servidor} — Resumen anual"
+  },
+  {
+    "key": "general.logo_alt",
+    "section": "General",
+    "label": "Texto alternativo del logotipo",
+    "text": "Logotipo de {servidor}"
+  },
+  {
+    "key": "general.nav_aria",
+    "section": "General",
+    "label": "Descripción accesible de la barra superior",
+    "text": "Navegación del resumen"
+  },
+  {
+    "key": "general.momentos_aria",
+    "section": "General",
+    "label": "Descripción accesible de la barra de progreso",
+    "text": "Momentos del resumen"
+  },
+  {
+    "key": "general.ir_momento_aria",
+    "section": "General",
+    "label": "Texto accesible de cada segmento de la barra de progreso",
+    "text": "Ir al momento {n}"
+  },
+  {
+    "key": "general.cerrar_aria",
+    "section": "General",
+    "label": "Texto accesible del botón superior de cerrar",
+    "text": "Cerrar resumen"
+  },
+  {
+    "key": "general.anterior_aria",
+    "section": "General",
+    "label": "Texto accesible del botón para volver al momento anterior",
+    "text": "Momento anterior"
+  },
+  {
+    "key": "general.siguiente_aria",
+    "section": "General",
+    "label": "Texto accesible del botón para pasar al momento siguiente",
+    "text": "Siguiente momento"
+  },
+  {
+    "key": "general.caratula_alt",
+    "section": "General",
+    "label": "Texto alternativo de cada carátula",
+    "text": "Carátula de {titulo}"
+  },
+  {
+    "key": "apertura.aria",
+    "section": "Apertura",
+    "label": "Descripción accesible de la pantalla de apertura",
+    "text": "Apertura"
+  },
+  {
+    "key": "apertura.antetitulo",
+    "section": "Apertura",
+    "label": "Etiqueta encima del nombre del usuario",
+    "text": "Sesión de"
+  },
+  {
+    "key": "apertura.subtitulo",
+    "section": "Apertura",
+    "label": "Frase de bienvenida bajo el nombre del usuario",
+    "text": "Toma asiento, las luces ya bajan y empiezan los créditos"
+  },
+  {
+    "key": "apertura.seguir",
+    "section": "Apertura",
+    "label": "Indicación inferior para avanzar",
+    "text": "Toca para seguir"
+  },
+  {
+    "key": "pelis_vistas.aria",
+    "section": "Películas vistas",
+    "label": "Descripción accesible cuando ha visto al menos 1 película",
+    "text": "Películas vistas"
+  },
+  {
+    "key": "pelis_vistas.etiqueta",
+    "section": "Películas vistas",
+    "label": "Etiqueta superior cuando ha visto al menos 1 película",
+    "text": "Sesión de cine"
+  },
+  {
+    "key": "pelis_vistas.unidad_uno",
+    "section": "Películas vistas",
+    "label": "Unidad cuando ha visto exactamente 1 película",
+    "text": "peli vista"
+  },
+  {
+    "key": "pelis_vistas.unidad_varios",
+    "section": "Películas vistas",
+    "label": "Unidad cuando ha visto 2 o más películas",
+    "text": "pelis vistas"
+  },
+  {
+    "key": "pelis_vistas.frase_uno",
+    "section": "Películas vistas",
+    "label": "Comentario cuando ha visto exactamente 1 película",
+    "text": "Una sola, pero elegida con puntería"
+  },
+  {
+    "key": "pelis_vistas.frase_pocas",
+    "section": "Películas vistas",
+    "label": "Comentario cuando ha visto entre 2 y 15 películas",
+    "text": "Pocas, pero sin relleno ni prisas"
+  },
+  {
+    "key": "pelis_vistas.frase_normal",
+    "section": "Películas vistas",
+    "label": "Comentario cuando ha visto entre 16 y 99 películas",
+    "text": "No has soltado el mando en todo el año"
+  },
+  {
+    "key": "pelis_vistas.frase_muchas",
+    "section": "Películas vistas",
+    "label": "Comentario cuando ha visto 100 o más películas",
+    "text": "Lo tuyo ya no es afición, es jornada completa"
+  },
+  {
+    "key": "pelis_vistas.cero_aria",
+    "section": "Películas vistas",
+    "label": "Descripción accesible cuando ha visto 0 películas",
+    "text": "Cero películas vistas"
+  },
+  {
+    "key": "pelis_vistas.cero_titulo",
+    "section": "Películas vistas",
+    "label": "Titular cuando ha visto 0 películas",
+    "text": "*Cero* pelis"
+  },
+  {
+    "key": "pelis_vistas.cero_frase",
+    "section": "Películas vistas",
+    "label": "Frase principal cuando ha visto 0 películas",
+    "text": "Ni una triste película en todo el año"
+  },
+  {
+    "key": "pelis_vistas.cero_nota",
+    "section": "Películas vistas",
+    "label": "Nota secundaria cuando ha visto 0 películas",
+    "text": "El cubo lleva meses rodando vacío por el salón"
+  },
+  {
+    "key": "pelis_populares.aria_uno",
+    "section": "Películas populares vistas",
+    "label": "Descripción accesible cuando solo sale 1 película",
+    "text": "Película popular que viste"
+  },
+  {
+    "key": "pelis_populares.aria_varios",
+    "section": "Películas populares vistas",
+    "label": "Descripción accesible cuando salen 2 o más películas",
+    "text": "Películas populares que viste"
+  },
+  {
+    "key": "pelis_populares.titulo_uno",
+    "section": "Películas populares vistas",
+    "label": "Titular cuando solo sale 1 película",
+    "text": "Justo en la diana"
+  },
+  {
+    "key": "pelis_populares.titulo_varios",
+    "section": "Películas populares vistas",
+    "label": "Titular cuando salen 2 o más películas",
+    "text": "A estas te apuntaste"
+  },
+  {
+    "key": "pelis_populares.subtitulo_uno",
+    "section": "Películas populares vistas",
+    "label": "Subtítulo cuando solo sale 1 película",
+    "text": "Una sola peli y encima de las más vistas aquí"
+  },
+  {
+    "key": "pelis_populares.subtitulo_varios",
+    "section": "Películas populares vistas",
+    "label": "Subtítulo cuando salen 2 o más películas",
+    "text": "Las pelis más vistas de {servidor} que tú sí pillaste"
+  },
+  {
+    "key": "pelis_pendientes.aria",
+    "section": "Películas pendientes",
+    "label": "Descripción accesible de la sección",
+    "text": "Películas populares que no viste"
+  },
+  {
+    "key": "pelis_pendientes.etiqueta_uno",
+    "section": "Películas pendientes",
+    "label": "Etiqueta superior cuando solo falta 1 película",
+    "text": "Pendiente de cine"
+  },
+  {
+    "key": "pelis_pendientes.etiqueta_varios",
+    "section": "Películas pendientes",
+    "label": "Etiqueta superior cuando faltan 2 o más películas",
+    "text": "Pendientes de cine"
+  },
+  {
+    "key": "pelis_pendientes.titulo_uno",
+    "section": "Películas pendientes",
+    "label": "Titular cuando solo falta 1 película",
+    "text": "Esta se te escapó"
+  },
+  {
+    "key": "pelis_pendientes.titulo_varios",
+    "section": "Películas pendientes",
+    "label": "Titular cuando faltan 2 o más películas",
+    "text": "Se te escaparon"
+  },
+  {
+    "key": "pelis_pendientes.subtitulo_uno_cero",
+    "section": "Películas pendientes",
+    "label": "Subtítulo cuando falta 1 película y no ha visto ninguna película",
+    "text": "Como no viste ninguna, aquí tienes por dónde empezar"
+  },
+  {
+    "key": "pelis_pendientes.subtitulo_uno",
+    "section": "Películas pendientes",
+    "label": "Subtítulo cuando falta 1 película y sí ha visto películas",
+    "text": "Todo el grupo hablando de esta y tú a otra cosa"
+  },
+  {
+    "key": "pelis_pendientes.subtitulo_varios_cero",
+    "section": "Películas pendientes",
+    "label": "Subtítulo cuando faltan 2 o más películas y no ha visto ninguna película",
+    "text": "Como no viste ninguna, apunta por dónde empezar"
+  },
+  {
+    "key": "pelis_pendientes.subtitulo_varios",
+    "section": "Películas pendientes",
+    "label": "Subtítulo cuando faltan 2 o más películas y sí ha visto películas",
+    "text": "Todo el grupo hablando de estas y tú a otra cosa"
+  },
+  {
+    "key": "series_vistas.aria",
+    "section": "Series vistas",
+    "label": "Descripción accesible cuando ha visto al menos 1 serie",
+    "text": "Series vistas"
+  },
+  {
+    "key": "series_vistas.etiqueta",
+    "section": "Series vistas",
+    "label": "Etiqueta superior cuando ha visto al menos 1 serie",
+    "text": "Maratón de sofá"
+  },
+  {
+    "key": "series_vistas.unidad_uno",
+    "section": "Series vistas",
+    "label": "Unidad cuando ha visto exactamente 1 serie",
+    "text": "serie vista"
+  },
+  {
+    "key": "series_vistas.unidad_varios",
+    "section": "Series vistas",
+    "label": "Unidad cuando ha visto 2 o más series",
+    "text": "series vistas"
+  },
+  {
+    "key": "series_vistas.frase_uno",
+    "section": "Series vistas",
+    "label": "Comentario cuando ha visto exactamente 1 serie",
+    "text": "Una y al grano, sin compromisos largos"
+  },
+  {
+    "key": "series_vistas.frase_pocas",
+    "section": "Series vistas",
+    "label": "Comentario cuando ha visto entre 2 y 6 series",
+    "text": "Lo justo para no trasnochar demasiado"
+  },
+  {
+    "key": "series_vistas.frase_normal",
+    "section": "Series vistas",
+    "label": "Comentario cuando ha visto entre 7 y 29 series",
+    "text": "El botón de siguiente capítulo pide tregua"
+  },
+  {
+    "key": "series_vistas.frase_muchas",
+    "section": "Series vistas",
+    "label": "Comentario cuando ha visto 30 o más series",
+    "text": "Has encadenado más temporadas que horas de sueño"
+  },
+  {
+    "key": "series_vistas.cero_aria",
+    "section": "Series vistas",
+    "label": "Descripción accesible cuando ha visto 0 series",
+    "text": "Cero series vistas"
+  },
+  {
+    "key": "series_vistas.cero_titulo",
+    "section": "Series vistas",
+    "label": "Titular cuando ha visto 0 series",
+    "text": "Cero series"
+  },
+  {
+    "key": "series_vistas.cero_frase",
+    "section": "Series vistas",
+    "label": "Frase principal cuando ha visto 0 series",
+    "text": "Ni un triste capítulo piloto"
+  },
+  {
+    "key": "series_vistas.cero_nota_nada",
+    "section": "Series vistas",
+    "label": "Nota secundaria cuando ha visto 0 series y 0 películas",
+    "text": "Tampoco series. ¿Seguro que recuerdas la contraseña?"
+  },
+  {
+    "key": "series_vistas.cero_nota",
+    "section": "Series vistas",
+    "label": "Nota secundaria cuando ha visto 0 series pero sí películas",
+    "text": "Tú eres de los que dicen que no se enganchan a nada"
+  },
+  {
+    "key": "series_populares.aria_uno",
+    "section": "Series populares vistas",
+    "label": "Descripción accesible cuando solo sale 1 serie",
+    "text": "Serie popular que viste"
+  },
+  {
+    "key": "series_populares.aria_varios",
+    "section": "Series populares vistas",
+    "label": "Descripción accesible cuando salen 2 o más series",
+    "text": "Series populares que viste"
+  },
+  {
+    "key": "series_populares.titulo_uno",
+    "section": "Series populares vistas",
+    "label": "Titular cuando solo sale 1 serie",
+    "text": "Una y bien escogida"
+  },
+  {
+    "key": "series_populares.titulo_varios",
+    "section": "Series populares vistas",
+    "label": "Titular cuando salen 2 o más series",
+    "text": "A estas sí caíste"
+  },
+  {
+    "key": "series_populares.subtitulo_uno",
+    "section": "Series populares vistas",
+    "label": "Subtítulo cuando solo sale 1 serie",
+    "text": "Solo viste esta serie y justo arrasó entre todos"
+  },
+  {
+    "key": "series_populares.subtitulo_varios",
+    "section": "Series populares vistas",
+    "label": "Subtítulo cuando salen 2 o más series",
+    "text": "Las series más vistas de {servidor} que tú también has visto"
+  },
+  {
+    "key": "series_para_ti.aria",
+    "section": "Series recomendadas",
+    "label": "Descripción accesible de la sección",
+    "text": "Series recomendadas para ti"
+  },
+  {
+    "key": "series_para_ti.etiqueta_uno",
+    "section": "Series recomendadas",
+    "label": "Etiqueta superior cuando solo se recomienda 1 serie",
+    "text": "Elegida para ti"
+  },
+  {
+    "key": "series_para_ti.etiqueta_varios",
+    "section": "Series recomendadas",
+    "label": "Etiqueta superior cuando se recomiendan 2 o más series",
+    "text": "Elegidas para ti"
+  },
+  {
+    "key": "series_para_ti.titulo_uno",
+    "section": "Series recomendadas",
+    "label": "Titular cuando solo se recomienda 1 serie",
+    "text": "Esta lleva *tu nombre*"
+  },
+  {
+    "key": "series_para_ti.titulo_varios",
+    "section": "Series recomendadas",
+    "label": "Titular cuando se recomiendan 2 o más series",
+    "text": "Estas llevan *tu nombre*"
+  },
+  {
+    "key": "series_para_ti.subtitulo_uno",
+    "section": "Series recomendadas",
+    "label": "Subtítulo cuando solo se recomienda 1 serie",
+    "text": "Por lo que has visto este año, esta serie te va a entrar sola"
+  },
+  {
+    "key": "series_para_ti.subtitulo_varios_cero",
+    "section": "Series recomendadas",
+    "label": "Subtítulo cuando se recomiendan varias series y no ha visto ninguna serie",
+    "text": "Aunque no empezaste ninguna serie, por tu gusto estas te van a enganchar"
+  },
+  {
+    "key": "series_para_ti.subtitulo_varios",
+    "section": "Series recomendadas",
+    "label": "Subtítulo cuando se recomiendan varias series y sí ha visto series",
+    "text": "Aún no las has empezado y por lo que ves te van a gustar"
+  },
+  {
+    "key": "series_para_ti.destacada_etiqueta",
+    "section": "Series recomendadas",
+    "label": "Etiqueta de la ficha cuando solo se recomienda 1 serie",
+    "text": "Tu próximo enganche"
+  },
+  {
+    "key": "dia.aria",
+    "section": "El día que más viste",
+    "label": "Descripción accesible de la sección",
+    "text": "El día que más viste"
+  },
+  {
+    "key": "dia.titulo",
+    "section": "El día que más viste",
+    "label": "Titular de la sección",
+    "text": "El día que más viste"
+  },
+  {
+    "key": "dia.fecha",
+    "section": "El día que más viste",
+    "label": "Texto de la banda con la fecha",
+    "text": "{dia}"
+  },
+  {
+    "key": "dia.hora_uno",
+    "section": "El día que más viste",
+    "label": "Unidad cuando vio exactamente 1 hora",
+    "text": "hora"
+  },
+  {
+    "key": "dia.hora_varios",
+    "section": "El día que más viste",
+    "label": "Unidad cuando vio una cantidad distinta de 1 hora",
+    "text": "horas"
+  },
+  {
+    "key": "dia.horas_aria_uno",
+    "section": "El día que más viste",
+    "label": "Texto accesible del total de horas cuando vio 1 hora",
+    "text": "{horas} hora"
+  },
+  {
+    "key": "dia.horas_aria_varios",
+    "section": "El día que más viste",
+    "label": "Texto accesible del total de horas cuando vio una cantidad distinta de 1 hora",
+    "text": "{horas} horas"
+  },
+  {
+    "key": "dia.lista_uno",
+    "section": "El día que más viste",
+    "label": "Encabezado de la lista cuando ese día vio 1 título",
+    "text": "Lo que pusiste ese día"
+  },
+  {
+    "key": "dia.lista_varios",
+    "section": "El día que más viste",
+    "label": "Encabezado de la lista cuando ese día vio 2 o más títulos",
+    "text": "Programa de ese día"
+  },
+  {
+    "key": "dia.pelicula",
+    "section": "El día que más viste",
+    "label": "Etiqueta de una película en la lista del día",
+    "text": "Película"
+  },
+  {
+    "key": "dia.capitulo_uno",
+    "section": "El día que más viste",
+    "label": "Etiqueta cuando ese día vio 1 capítulo de una serie",
+    "text": "{n} capítulo"
+  },
+  {
+    "key": "dia.capitulo_varios",
+    "section": "El día que más viste",
+    "label": "Etiqueta cuando ese día vio 2 o más capítulos de una serie",
+    "text": "{n} capítulos"
+  },
+  {
+    "key": "puesto.aria",
+    "section": "Tu puesto",
+    "label": "Descripción accesible cuando tiene puesto",
+    "text": "Tu puesto en {servidor}"
+  },
+  {
+    "key": "puesto.numero_aria",
+    "section": "Tu puesto",
+    "label": "Texto accesible del número de puesto",
+    "text": "Puesto {puesto}"
+  },
+  {
+    "key": "puesto.titulo_primero",
+    "section": "Tu puesto",
+    "label": "Titular cuando queda en el puesto 1",
+    "text": "En lo más alto de {servidor}"
+  },
+  {
+    "key": "puesto.frase_primero",
+    "section": "Tu puesto",
+    "label": "Frase principal cuando queda en el puesto 1",
+    "text": "Nadie le ha dado más caña que tú"
+  },
+  {
+    "key": "puesto.sub_primero",
+    "section": "Tu puesto",
+    "label": "Frase secundaria cuando queda en el puesto 1",
+    "text": "El mando y el sofá llevan tu nombre"
+  },
+  {
+    "key": "puesto.titulo_podio",
+    "section": "Tu puesto",
+    "label": "Titular cuando queda en el puesto 2 o 3",
+    "text": "Subiste al podio de {servidor}"
+  },
+  {
+    "key": "puesto.frase_podio",
+    "section": "Tu puesto",
+    "label": "Frase principal cuando queda en el puesto 2 o 3",
+    "text": "Te ha faltado un suspiro para coronar"
+  },
+  {
+    "key": "puesto.sub_podio",
+    "section": "Tu puesto",
+    "label": "Frase secundaria cuando queda en el puesto 2 o 3",
+    "text": "Has estado al pie del cañón todo el año"
+  },
+  {
+    "key": "puesto.titulo_top10",
+    "section": "Tu puesto",
+    "label": "Titular cuando queda entre el puesto 4 y el 10",
+    "text": "En primera fila de {servidor}"
+  },
+  {
+    "key": "puesto.frase_top10",
+    "section": "Tu puesto",
+    "label": "Frase principal cuando queda entre el puesto 4 y el 10",
+    "text": "Buen trote le has metido al servidor"
+  },
+  {
+    "key": "puesto.sub_top10",
+    "section": "Tu puesto",
+    "label": "Frase secundaria cuando queda entre el puesto 4 y el 10",
+    "text": "Sitio fijo entre los habituales"
+  },
+  {
+    "key": "puesto.titulo_resto",
+    "section": "Tu puesto",
+    "label": "Titular cuando queda por debajo del puesto 10",
+    "text": "Tu puesto en {servidor}"
+  },
+  {
+    "key": "puesto.frase_resto",
+    "section": "Tu puesto",
+    "label": "Frase principal cuando queda por debajo del puesto 10",
+    "text": "Sin prisa pero sin pausa"
+  },
+  {
+    "key": "puesto.sub_resto",
+    "section": "Tu puesto",
+    "label": "Frase secundaria cuando queda por debajo del puesto 10",
+    "text": "Tú vas a tu ritmo y tan a gusto"
+  },
+  {
+    "key": "puesto.sin_puesto_aria",
+    "section": "Tu puesto",
+    "label": "Descripción accesible cuando no tiene puesto",
+    "text": "Sin puesto este año"
+  },
+  {
+    "key": "puesto.sin_puesto_titulo",
+    "section": "Tu puesto",
+    "label": "Titular cuando no tiene puesto",
+    "text": "Fuera de clasificación"
+  },
+  {
+    "key": "puesto.sin_puesto_frase",
+    "section": "Tu puesto",
+    "label": "Frase principal cuando no tiene puesto",
+    "text": "Este año ni has pisado la sala"
+  },
+  {
+    "key": "puesto.sin_puesto_sub",
+    "section": "Tu puesto",
+    "label": "Frase secundaria cuando no tiene puesto",
+    "text": "Te guardamos la butaca caliente para el próximo"
+  },
+  {
+    "key": "cierre.aria",
+    "section": "Cierre",
+    "label": "Descripción accesible de la pantalla de cierre",
+    "text": "Cierre"
+  },
+  {
+    "key": "cierre.creditos_aria",
+    "section": "Cierre",
+    "label": "Descripción accesible del bloque de créditos",
+    "text": "Créditos de tu año"
+  },
+  {
+    "key": "cierre.creditos_funcion",
+    "section": "Cierre",
+    "label": "Etiqueta de los créditos para el título del resumen",
+    "text": "Función"
+  },
+  {
+    "key": "cierre.creditos_con",
+    "section": "Cierre",
+    "label": "Etiqueta de los créditos para el nombre del usuario",
+    "text": "Con"
+  },
+  {
+    "key": "cierre.creditos_pelicula_uno",
+    "section": "Cierre",
+    "label": "Etiqueta de los créditos cuando sale 1 película",
+    "text": "Película"
+  },
+  {
+    "key": "cierre.creditos_pelicula_varios",
+    "section": "Cierre",
+    "label": "Etiqueta de los créditos cuando salen 2 o más películas",
+    "text": "Películas"
+  },
+  {
+    "key": "cierre.creditos_serie_uno",
+    "section": "Cierre",
+    "label": "Etiqueta de los créditos cuando sale 1 serie",
+    "text": "Serie"
+  },
+  {
+    "key": "cierre.creditos_serie_varios",
+    "section": "Cierre",
+    "label": "Etiqueta de los créditos cuando salen 2 o más series",
+    "text": "Series"
+  },
+  {
+    "key": "cierre.creditos_butaca",
+    "section": "Cierre",
+    "label": "Etiqueta de los créditos cuando no ha visto ni películas ni series",
+    "text": "Butaca"
+  },
+  {
+    "key": "cierre.creditos_butaca_valor",
+    "section": "Cierre",
+    "label": "Texto de los créditos bajo la butaca cuando no ha visto nada",
+    "text": "Reservada para ti"
+  },
+  {
+    "key": "cierre.creditos_sala",
+    "section": "Cierre",
+    "label": "Etiqueta final de los créditos con el servidor",
+    "text": "Sala"
+  },
+  {
+    "key": "cierre.creditos_sala_valor",
+    "section": "Cierre",
+    "label": "Texto final de los créditos con el servidor y el año",
+    "text": "{servidor} {año}"
+  },
+  {
+    "key": "cierre.titulo",
+    "section": "Cierre",
+    "label": "Título de despedida",
+    "text": "Gracias por usar *{servidor}*"
+  },
+  {
+    "key": "cierre.despedida",
+    "section": "Cierre",
+    "label": "Frase de despedida con el nombre del usuario",
+    "text": "Nos vemos en la siguiente sesión, {usuario}"
+  },
+  {
+    "key": "cierre.volver",
+    "section": "Cierre",
+    "label": "Botón principal para volver al servidor",
+    "text": "Volver a {servidor}"
+  },
+  {
+    "key": "cierre.repetir",
+    "section": "Cierre",
+    "label": "Botón secundario para ver el resumen otra vez",
+    "text": "Ver otra vez"
+  }
+]

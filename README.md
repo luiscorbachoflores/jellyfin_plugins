@@ -1,6 +1,6 @@
 # Plugins de Jellyfin
 
-Ocho plugins pequeños que añaden cosas útiles a tu servidor Jellyfin: un diario de cine, un blog, reseñas, una lista de pendientes, avisos a los usuarios, notificaciones por Telegram y algunos extras. Son independientes: instala solo los que quieras.
+Nueve plugins pequeños que añaden cosas útiles a tu servidor Jellyfin: un diario de cine, el resumen del año de cada persona, un blog, reseñas, una lista de pendientes, avisos a los usuarios, notificaciones por Telegram y algunos extras. Son independientes: instala solo los que quieras.
 
 No modifican ningún fichero de Jellyfin: se instalan como plugins normales desde el catálogo. Cuando sale una versión nueva de Jellyfin puede hacer falta actualizar el plugin; los de este repositorio se comprueban contra las versiones nuevas (12.3 y 12.4 ya compilan).
 
@@ -10,6 +10,7 @@ No modifican ningún fichero de Jellyfin: se instalan como plugins normales desd
 |---|---|
 | **Diary** (Diario) | Apunta solo las películas que ves, con fecha y nota, y te hace un resumen de tu año. |
 | **Blog** | Un blog de cine compartido: borradores, entradas privadas y las carátulas de las películas que mencionas. |
+| **Wrapped** (Resumen del año) | Cada persona ve su año de cine y series a pantalla completa, con anuncio en la portada. Necesita Playback Reporting. |
 | **Watchlist** (Mi lista) | Tu lista de «para ver», en una pantalla propia. |
 | **Reviews** | Reseñas de los usuarios, con estrellas, en cada película. |
 | **AdminMessages** | Avisos del administrador a los usuarios, con una campana. |
@@ -162,6 +163,12 @@ Diario privado de cine por usuario en #/diary, con «Mi diario» en el menu del 
 - Tests: dotnet test tests/Jellyfin.Plugin.Diary.Tests y node tests/blog-js/diary-e2e.js.
 
 Codigo en [`src/Diary`](src/Diary).
+
+## Wrapped (Resumen del año)
+
+El año de cada persona en `/wrapped`: cuánto ha visto, lo más popular que ha visto y lo que se le ha escapado, series recomendadas por sus gustos, el día que más vio y su puesto. Se publica primero para un piloto o directamente para todos, y se cambian el nombre, el logo, los colores y todas las frases. El administrador tiene los datos de todos en una tabla.
+
+Cómo se calcula y cómo darle un diseño propio, en [docs/WRAPPED.md](docs/WRAPPED.md). Código en [`src/Wrapped`](src/Wrapped).
 
 ## AdminMessages
 

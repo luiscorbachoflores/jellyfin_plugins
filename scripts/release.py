@@ -31,7 +31,7 @@ PLUGINS = {
     'Diary': dict(
         name='Diary', guid='5d0c2a41-7b3e-4f6d-9a18-2c4e6f8b0d13', version='1.0.2.0', category='General', icon='diary-icon.png',
         description='Diario de cine por usuario en #/diary: lo que has visto, con fecha y nota, y un resumen del año.',
-        overview='Cada película que terminas de ver (o marcas como vista) se apunta sola en tu diario privado, con su fecha. Puedes cambiar la fecha, puntuar en medias estrellas, comentar, añadir películas a mano e importar lo que Jellyfin ya tenía como visto. Incluye el resumen «Tu año en la Titoteca». El administrador solo ve cuántas entradas tiene cada usuario.',
+        overview='Cada película que terminas de ver (o marcas como vista) se apunta sola en tu diario privado, con su fecha. Puedes cambiar la fecha, puntuar en medias estrellas, comentar, añadir películas a mano e importar lo que Jellyfin ya tenía como visto. Incluye el resumen «Tu año de cine». El administrador solo ve cuántas entradas tiene cada usuario.',
         changelog='«Mi diario» sale siempre en los ajustes del usuario, no solo en el menú de arriba, y su línea ocupa todo el ancho, como las demás.'),
     'Watchlist': dict(
         name='Watchlist', guid='351f939b-307a-44c6-a027-3b23fa1596a3', version='1.3.0.0', category='General', icon='watchlist-icon.png',
@@ -51,11 +51,16 @@ PLUGINS = {
         name='Recomendación Semanal', guid='63a86ee3-680e-4577-8a85-a0594cd8548a', version='1.5.3.0', category='General', icon='weekly-pick-icon.png',
         description='Recomendación semanal.', overview='Recomendación semanal.',
         changelog='Entrada «Recomendación semanal» en el menú del panel de administración.'),
+    'Wrapped': dict(
+        name='Wrapped', guid='8e2f6b57-3c1d-4a90-b7e4-51d0a9c6f2e8', version='1.0.0.0', category='General', icon='wrapped-icon.png',
+        description='El resumen del año de cada usuario en /wrapped, con anuncio en la portada.',
+        overview='Cuántas pelis y series ha visto cada persona, las más populares que ha visto y las que se ha perdido, series recomendadas por sus gustos, el día que más vio y su puesto entre quienes más usan el servidor. Cada uno ve el suyo; el administrador tiene los datos de todos en una tabla. Necesita Playback Reporting.',
+        changelog='Primera versión.'),
     'TelegramNotifications': dict(
-        name='Telegram Notifications', guid='1ffe58a6-bd7d-4c45-a662-e00a1005a1b8', version='2.1.0.0', category='Notifications', icon='telegram-notifications-icon.png',
+        name='Telegram Notifications', guid='1ffe58a6-bd7d-4c45-a662-e00a1005a1b8', version='2.2.0.0', category='Notifications', icon='telegram-notifications-icon.png',
         description='Avisos del servidor por Telegram: contenido nuevo, reproducción, usuarios, plugins y registro de actividad.',
         overview='Eliges qué se avisa en general, de quién (todos por defecto, con las excepciones que quieras) y, si hace falta, una lista propia para cada usuario. Textos editables con vista previa, proxy HTTP e importación desde Telegram Notifier.',
-        changelog='Avisa cuando alguien empieza o deja de ver un canal de Live TV, con el programa que se emite si hay guía.'),
+        changelog='Aviso nuevo cuando alguien entra en su resumen del año (plugin Wrapped). Si ya tenías el plugin, actívalo en «Other plugins».'),
 }
 
 root = os.getcwd()

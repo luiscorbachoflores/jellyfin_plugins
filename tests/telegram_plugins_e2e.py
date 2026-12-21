@@ -97,7 +97,7 @@ def run():
     pid = found["Telegram Notifications"]["Id"]
     catalog = t.call("GET", "/TelegramNotifications/Events", token=admin)[1]
     mine = [e["Key"] for e in catalog if e["Section"] == "Other plugins"]
-    check("seis avisos de otros plugins", len(mine) == 6, mine)
+    check("siete avisos de otros plugins", len(mine) == 7, mine)
     config = t.call("GET", f"/Plugins/{pid}/Configuration", token=admin)[1]
     config.update(ApiBaseUrl=f"http://host.docker.internal:{t.FAKE}", ServerUrl="http://ejemplo", Recipients=[{
         "UserId": auth["User"]["Id"], "Name": "admin", "Enabled": True, "BotToken": "1:x", "ChatId": "42", "ThreadId": "",
