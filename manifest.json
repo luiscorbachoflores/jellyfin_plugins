@@ -424,6 +424,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.0.2.0",
+                "changelog": "Mientras se prepara el resumen sale un cubo llenándose de palomitas, en vez de la pantalla en negro, y los datos se empiezan a calcular al ver el anuncio.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/wrapped-v1.0.2.0/Wrapped_12.2.0.zip",
+                "checksum": "a404da4b0cba415a7a89421c64981483",
+                "timestamp": "2026-12-21T12:03:32Z"
+            },
+            {
                 "version": "1.0.1.0",
                 "changelog": "Una cuenta desactivada ya no entra aunque conserve una sesión abierta, y solo avisa de la visita quien puede ver el resumen.",
                 "targetAbi": "12.2.0.0",

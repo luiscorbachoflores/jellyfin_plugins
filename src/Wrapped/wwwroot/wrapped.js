@@ -53,6 +53,61 @@
         box.querySelector('button').addEventListener('click', leave);
     }
 
+    // ---------------------------------------------------------------- espera: el cubo se va llenando
+
+    var LOADER_CSS = '#wrappedStage .wrLoad{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6em;'
+        + 'background:var(--dark);color:var(--light);font:700 1.05em/1.3 system-ui,sans-serif;transition:opacity .35s ease;z-index:2}'
+        + '#wrappedStage .wrLoad.wrGone{opacity:0;pointer-events:none}'
+        + '#wrappedStage .wrBucket{position:relative;width:112px;height:152px}'
+        + '#wrappedStage .wrBucket svg{position:absolute;display:block;overflow:visible}'
+        + '#wrappedStage .wrCloud{left:0;top:0;width:100%;height:36%;transform-origin:50% 100%;animation:wrFill 2.6s cubic-bezier(.5,0,.3,1) infinite}'
+        + '#wrappedStage .wrHalfL{left:0;bottom:0;width:50%;height:64%}#wrappedStage .wrHalfR{right:0;bottom:0;width:50%;height:64%}'
+        + '#wrappedStage .wrKernel{width:16px;height:16px;left:calc(50% - 8px + var(--x));top:30%;opacity:0;animation:wrPop 1.3s cubic-bezier(.2,.7,.3,1) infinite;animation-delay:var(--d)}'
+        + '@keyframes wrFill{0%{transform:scaleY(.12)}70%,85%{transform:scaleY(1)}100%{transform:scaleY(.12)}}'
+        + '@keyframes wrPop{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}55%{transform:translate(var(--x),-74px) scale(1)}100%{opacity:0;transform:translate(calc(var(--x) * 1.6),-20px) scale(.8)}}'
+        + '@media (prefers-reduced-motion:reduce){#wrappedStage .wrCloud,#wrappedStage .wrKernel{animation:none}#wrappedStage .wrKernel{display:none}}';
+
+    function loader(box) {
+        if (!document.getElementById('wrappedLoaderCss')) {
+            var css = document.createElement('style');
+            css.id = 'wrappedLoaderCss';
+            css.textContent = LOADER_CSS;
+            document.head.appendChild(css);
+        }
+        var look = status && status.Look, colors = look ? server(look).colors : {};
+        ['accent', 'second', 'dark', 'light'].forEach(function (n, i) { box.style.setProperty('--' + n, colors[n] || ['#DF563F', '#E9CA57', '#14110F', '#EFE6D8'][i]); });
+        var wait = document.createElement('div');
+        wait.className = 'wrLoad';
+        wait.setAttribute('role', 'status');
+        var bucket = document.createElement('div');
+        bucket.className = 'wrBucket';
+        bucket.setAttribute('aria-hidden', 'true');
+        var text = document.createElement('p');
+        text.style.margin = '0';
+        text.textContent = (look && look.Texts['carga.texto']) || 'Llenando el cubo de palomitas…';
+        wait.appendChild(bucket);
+        wait.appendChild(text);
+        box.appendChild(wait);
+        loadArt().then(function () {
+            var art = window.WRAPPED_ART || {}, html = '';
+            [[-34, 0], [18, .35], [-8, .7], [30, 1], [-22, 1.15]].forEach(function (k) {
+                if (art.kernel) { html += art.kernel(null, 'wrKernel').replace('<svg', '<svg style="--x:' + k[0] + 'px;--d:' + k[1] + 's"'); }
+            });
+            if (art.cloud) { html += art.cloud(null, 'wrCloud'); }
+            if (art.halfLeft) { html += art.halfLeft(null, 'wrHalfL') + art.halfRight(null, 'wrHalfR'); }
+            bucket.innerHTML = html;
+        }, function () { /* sin dibujos queda el texto */ });
+        return wait;
+    }
+
+    // Se pide al ver el anuncio: el servidor calcula una vez y lo guarda un rato, así al entrar ya está.
+    var warmed = false;
+    function warm() {
+        if (warmed) { return; }
+        warmed = true;
+        request('GET', '/Wrapped/Me').catch(function () { /* solo era para adelantar */ });
+    }
+
     function openStage() {
         if (stage) { return; }
         var box = stage = document.createElement('div');
@@ -62,6 +117,7 @@
         box.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#14110F;color:#EFE6D8;display:flex';
         document.body.appendChild(box);
         document.documentElement.style.overflow = 'hidden';
+        var wait = loader(box);
         Promise.all([request('GET', '/Wrapped/Me'), request('GET', '/Wrapped/Stage', true), request('GET', '/Wrapped/Art', true)]).then(function (r) {
             if (stage !== box) { return; }
             var frame = document.createElement('iframe');
@@ -70,11 +126,15 @@
             var data = JSON.stringify(forStage(r[0])).replace(/</g, '\\u003c');
             // función como reemplazo: un título con «$&» no debe interpretarse
             frame.srcdoc = r[1].replace('<head>', function () { return '<head><script>window.WRAPPED=' + data + ';<\/script><script>' + r[2] + '<\/script>'; });
-            frame.addEventListener('load', function () { try { frame.contentWindow.focus(); } catch (e) { /* sin foco sigue el ratón */ } });
+            frame.addEventListener('load', function () {
+                try { frame.contentWindow.focus(); } catch (e) { /* sin foco sigue el ratón */ }
+                wait.classList.add('wrGone');
+                setTimeout(function () { if (wait.parentNode) { wait.parentNode.removeChild(wait); } }, 400);
+            });
             box.appendChild(frame);
             request('POST', '/Wrapped/Opened').catch(function () { /* el aviso no puede estropear la visita */ });
         }).catch(function (e) {
-            if (stage === box) { message(box, e.status === 404 ? 'El resumen de este año todavía no ha llegado.' : 'No se pudo cargar tu resumen. Prueba en un rato.'); }
+            if (stage === box) { if (wait.parentNode) { wait.parentNode.removeChild(wait); } message(box, e.status === 404 ? 'El resumen de este año todavía no ha llegado.' : 'No se pudo cargar tu resumen. Prueba en un rato.'); }
         });
     }
 
@@ -148,6 +208,7 @@
             n.addEventListener('click', function (e) { e.preventDefault(); localStorage.setItem(hiddenKey(), '1'); syncPromo(); });
         });
         page.insertBefore(promo, page.firstChild);
+        warm();
     }
 
     // ---------------------------------------------------------------- entrada en el menú del usuario
