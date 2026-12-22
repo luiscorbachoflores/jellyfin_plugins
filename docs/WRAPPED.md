@@ -15,7 +15,8 @@ menú del usuario.
   el 70 %, o el 40 % si además está marcado como visto.
 - Popular es lo que han visto al menos dos personas ese año.
 - Las series recomendadas salen de comparar los géneros de lo que ha visto cada uno con las que no ha empezado.
-- El puesto sale de las horas. A cada persona se le dice el suyo, nunca cuántos usuarios hay ni nada de los demás.
+- El puesto sale de las horas. A cada persona se le dice el suyo y de cuántos: solo cuentan quienes vieron algo ese año, no todas las cuentas. Nada de los demás.
+- Al final sale una peli elegida por el administrador en los ajustes («Recomendación final»): la primera de su lista que esa persona no tenga marcada como vista y, si las ha visto todas, una de la lista al azar, siempre la misma para esa persona. Solo entran las que esa persona puede ver.
 - Si un fichero se mueve o se recodifica, Jellyfin le da otro id. Las pelis se vuelven a encontrar por el título.
 
 ## Publicarlo

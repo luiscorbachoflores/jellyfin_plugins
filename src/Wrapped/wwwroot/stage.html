@@ -1905,9 +1905,13 @@
     min-width: 0;
   }
 
+  /* Sobre placa oscura: el fondo es del color de las palomitas y se las comería. */
   .mmissed-art-lens {
     width: 52px;
     height: auto;
+    box-sizing: content-box;
+    padding: 7px 8px 8px;
+    background: var(--dark);
     flex-shrink: 0;
     margin-left: auto;
     pointer-events: none;
@@ -3896,6 +3900,20 @@
     padding: 4px 10px 6px;
   }
 
+  .rank-of {
+    position: relative;
+    z-index: 4;
+    font-family: var(--f-display);
+    font-size: clamp(22px, 6.4vw, 30px);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--on-light);
+    margin: 2px 0 10px;
+    opacity: 0;
+  }
+  .s-rank.is-gold .rank-of { color: var(--on-second); }
+  .s-rank.is-active .rank-of { animation: riseFade 0.45s var(--ease-slam) 1.05s forwards; }
+
   .rank-qmark {
     font-family: var(--f-display);
     font-size: clamp(134px, 38vw, 200px);
@@ -4008,6 +4026,7 @@
     .rank-big-num { font-size: clamp(150px, 14vw, 210px); }
     .rank-qmark { font-size: 195px; }
     .rank-ord { font-size: 62px; }
+    .rank-of { font-size: 34px; margin-bottom: 14px; }
     .rank-crown { width: 114px; top: -48px; }
     .rank-podium-blocks { max-width: 440px; gap: 10px; }
     .pod-center { padding: 20px 20px 24px; }
@@ -4927,7 +4946,7 @@
 
   // =========================================================
   // SINGLE UNIFIED TEXT SUBSTITUTION & ESCAPING ENGINE
-  // Allowed placeholders: {usuario} {servidor} {titulo} {año} {n} {puesto} {horas} {dia}
+  // Allowed placeholders: {usuario} {servidor} {titulo} {año} {n} {puesto} {total} {horas} {dia}
   // ALWAYS escapes text (never HTML); converts *asterisks* to <span class="hl">
   // =========================================================
   function esc(str) {
@@ -4946,11 +4965,12 @@
     'año': W.year != null ? String(W.year) : '',
     n: '',
     puesto: W.rank != null ? String(W.rank) : '',
+    total: W.ranked != null ? String(W.ranked) : '',
     horas: DAY_HOURS ? DAY_HOURS.formatted : '',
     dia: DAY_DATE ? DAY_DATE.full : ''
   };
 
-  const PLACEHOLDER_RE = /\{(usuario|servidor|titulo|año|n|puesto|horas|dia)\}/g;
+  const PLACEHOLDER_RE = /\{(usuario|servidor|titulo|año|n|puesto|total|horas|dia)\}/g;
   const STAR_RE = /\*([^*]+)\*/g;
 
   function formatPhrase(key, vars, opts) {
@@ -5841,7 +5861,7 @@
     });
   }
 
-  // 9. TU PUESTO (RANK — never say total user count!)
+  // 9. TU PUESTO (con «de N»: N son quienes vieron algo, no las cuentas)
   const hasRank = W.rank !== null && W.rank !== undefined && !Number.isNaN(Number(W.rank));
   const rankNum = hasRank ? Number(W.rank) : null;
 
@@ -5894,6 +5914,7 @@
       const hlLong = plainLen(hlKey, rVars) > 36 ? ' data-long="true"' : '';
       const quipHtml = formatPhrase('puesto.frase_' + tier, rVars, { noOrphan: true });
       const subHtml = formatPhrase('puesto.sub_' + tier, rVars, { noOrphan: true });
+      const ofHtml = Number(W.ranked) > 1 ? formatPhrase('puesto.de_total', rVars) : '';
 
       return `
       <section class="slide s-rank ${isGold ? 'is-gold' : ''}"${ariaAttr('puesto.aria', rVars)}>
@@ -5909,6 +5930,7 @@
               <div class="rank-big-num"${ariaAttr('puesto.numero_aria', rVars)}>${REDUCED || rankNum === 1 ? rankNum : 0}</div>
               <div class="rank-ord" aria-hidden="true">º</div>
             </div>
+            ${ofHtml ? `<div class="rank-of">${ofHtml}</div>` : ''}
             <div class="rank-podium-blocks">
               <span class="pod-half-left pod-step" aria-hidden="true"></span>
               <div class="pod-center">
@@ -5923,7 +5945,50 @@
     }
   });
 
-  // 10. CIERRE (CRÉDITOS FINALES QUE SUBEN)
+  // 10. LA RECOMENDACIÓN DEL ADMINISTRADOR (la ficha de una sola serie recomendada, con otros textos)
+  const pick = W.pick && W.pick.name ? W.pick : null;
+  if (pick) {
+    slides.push({
+      id: 'pick',
+      hud: 'dark',
+      transition: 'doors',
+      render() {
+        const badgeHtml = formatPhrase('recomendada.etiqueta');
+        const titleHtml = formatPhrase('recomendada.titulo', null, { noOrphan: true });
+        const subHtml = formatPhrase('recomendada.subtitulo', null, { noOrphan: true });
+        const kickerHtml = formatPhrase('recomendada.destacada');
+        return `
+        <section class="slide s-sforyou s-pick"${ariaAttr('recomendada.aria')}>
+          <div class="sforyou-layout">
+            <div class="sforyou-head">
+              <div class="sforyou-tag-row">
+                ${badgeHtml ? `<span class="sforyou-tag">${badgeHtml}</span>` : ''}
+                ${art('icon', null, 'sforyou-mini-art')}
+              </div>
+              ${titleHtml ? `<h2 class="sforyou-title">${titleHtml}</h2>` : ''}
+              ${subHtml ? `<p class="sforyou-sub">${subHtml}</p>` : ''}
+            </div>
+            <div class="sforyou-frame">
+              <span class="vf-corner vf-tl" aria-hidden="true"></span>
+              <span class="vf-corner vf-tr" aria-hidden="true"></span>
+              <span class="vf-corner vf-bl" aria-hidden="true"></span>
+              <span class="vf-corner vf-br" aria-hidden="true"></span>
+              <div class="sforyou-solo">
+                <div class="sforyou-solo-poster">${renderPoster(pick, 1)}</div>
+                <div class="sforyou-solo-card">
+                  ${kickerHtml ? `<div class="sforyou-solo-kicker">${kickerHtml}</div>` : ''}
+                  <div class="sforyou-solo-name">${esc(pick.name)}</div>
+                  ${pick.year ? `<span class="sforyou-solo-year">${esc(pick.year)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+      }
+    });
+  }
+
+  // 11. CIERRE (CRÉDITOS FINALES QUE SUBEN)
   slides.push({
     id: 'close',
     hud: 'dark',

@@ -8,6 +8,7 @@ using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Plugin.Wrapped.Core;
 using MediaBrowser.Controller;
+using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Net;
 using MediaBrowser.Model.Activity;
@@ -34,11 +35,12 @@ public record DayTitleDto(string Id, string Name, int? Year, bool HasPoster, int
 
 public record DayDto(string Date, double Hours, IReadOnlyList<DayTitleDto> Titles);
 
-public record WrappedDto(string Title, int Year, string User, int? Rank, SectionDto Movies, SeriesDto Series, DayDto? Day, LookDto Look);
+/// <summary>Ranked: cuántas personas tienen puesto, las que vieron algo y cuentan.</summary>
+public record WrappedDto(string Title, int Year, string User, int? Rank, int Ranked, SectionDto Movies, SeriesDto Series, DayDto? Day, TitleDto? Pick, LookDto Look);
 
-public record AdminUserDto(string UserId, string User, bool Excluded, bool Pilot, int? Rank, double Hours, int Episodes, SectionDto Movies, SeriesDto Series, DayDto? Day);
+public record AdminUserDto(string UserId, string User, bool Excluded, bool Pilot, int? Rank, double Hours, int Episodes, SectionDto Movies, SeriesDto Series, DayDto? Day, TitleDto? Pick);
 
-public record AdminDto(int Year, bool HasHistory, IReadOnlyList<AdminUserDto> Users);
+public record AdminDto(int Year, bool HasHistory, int Ranked, int Accounts, IReadOnlyList<AdminUserDto> Users);
 
 [ApiController]
 [Route("Wrapped")]
@@ -55,17 +57,19 @@ public class WrappedController : ControllerBase
     private readonly WrappedService _service;
     private readonly ILibraryManager _library;
     private readonly IUserManager _users;
+    private readonly IUserDataManager _userData;
     private readonly IAuthorizationContext _authorization;
     private readonly IActivityManager _activity;
     private readonly DesignFiles _design;
     private readonly IServerApplicationHost _host;
     private readonly ILogger<WrappedController> _logger;
 
-    public WrappedController(WrappedService service, ILibraryManager library, IUserManager users, IAuthorizationContext authorization, IActivityManager activity, DesignFiles design, IServerApplicationHost host, ILogger<WrappedController> logger)
+    public WrappedController(WrappedService service, ILibraryManager library, IUserManager users, IUserDataManager userData, IAuthorizationContext authorization, IActivityManager activity, DesignFiles design, IServerApplicationHost host, ILogger<WrappedController> logger)
     {
         _service = service;
         _library = library;
         _users = users;
+        _userData = userData;
         _authorization = authorization;
         _activity = activity;
         _design = design;
@@ -107,8 +111,9 @@ public class WrappedController : ControllerBase
             return NotFound();
         }
 
-        var mine = _service.Get(Config.Year, Config.ExcludedUserIds).GetValueOrDefault(user.Id);
-        return mine is null ? NotFound() : new WrappedDto(Config.DisplayTitle(), Config.Year, user.Username, mine.Rank, Movies(mine, user), Series(mine, user), Day(mine, user), Look());
+        var years = _service.Get(Config.Year, Config.ExcludedUserIds);
+        var mine = years.GetValueOrDefault(user.Id);
+        return mine is null ? NotFound() : new WrappedDto(Config.DisplayTitle(), Config.Year, user.Username, mine.Rank, Ranked(years), Movies(mine, user), Series(mine, user), Day(mine, user), Pick(user), Look());
     }
 
     /// <summary>Lo anota en el registro de actividad, de donde lo lee cualquier plugin de avisos (docs/ACTIVIDAD.md).</summary>
@@ -162,13 +167,14 @@ public class WrappedController : ControllerBase
 
         var excluded = Ids(Config.ExcludedUserIds);
         var pilot = Ids(Config.PilotUserIds);
-        var rows = _service.Get(Config.Year, Config.ExcludedUserIds).Values
+        var years = _service.Get(Config.Year, Config.ExcludedUserIds);
+        var rows = years.Values
             .Select(y => (Year: y, User: _users.GetUserById(y.UserId)))
             .Where(r => r.User is not null)
             .OrderBy(r => r.Year.Rank ?? int.MaxValue).ThenBy(r => r.User!.Username, StringComparer.OrdinalIgnoreCase)
-            .Select(r => new AdminUserDto(r.Year.UserId.ToString("N"), r.User!.Username, excluded.Contains(r.Year.UserId), pilot.Contains(r.Year.UserId), r.Year.Rank, Math.Round(r.Year.Hours, 1), r.Year.Episodes, Movies(r.Year, r.User), Series(r.Year, r.User), Day(r.Year, r.User)))
+            .Select(r => new AdminUserDto(r.Year.UserId.ToString("N"), r.User!.Username, excluded.Contains(r.Year.UserId), pilot.Contains(r.Year.UserId), r.Year.Rank, Math.Round(r.Year.Hours, 1), r.Year.Episodes, Movies(r.Year, r.User), Series(r.Year, r.User), Day(r.Year, r.User), Pick(r.User)))
             .ToList();
-        return new AdminDto(Config.Year, _service.HasHistory, rows);
+        return new AdminDto(Config.Year, _service.HasHistory, Ranked(years), _users.GetUsersIds().Count(), rows);
     }
 
     /// <summary>Todas las frases, con las del diseño sin cambios, para la página de ajustes.</summary>
@@ -178,6 +184,24 @@ public class WrappedController : ControllerBase
         var user = await SessionUser().ConfigureAwait(false);
         return user is null ? Unauthorized() : !IsAdmin(user) ? StatusCode(StatusCodes.Status403Forbidden) : Ok(TextCatalog.Parse(_design.Read("textos.json")));
     }
+
+    /// <summary>Tienen puesto quienes vieron algo y cuentan; las cuentas sin uso no hacen bulto.</summary>
+    private static int Ranked(IReadOnlyDictionary<Guid, UserYear> years) => years.Values.Count(y => y.Rank is not null);
+
+    /// <summary>De la lista del administrador, solo las que esa persona puede ver.</summary>
+    private TitleDto? Pick(User user)
+    {
+        var items = Config.PickIds
+            .Select(i => Guid.TryParse(i, out var g) ? _library.GetItemById(g) : null)
+            .Where(i => i is not null && i.IsVisibleStandalone(user))
+            .Select(i => i!)
+            .DistinctBy(i => i.Id)
+            .ToList();
+        var chosen = AdminPick.Choose(items.Select(i => i.Id).ToList(), id => _userData.GetUserData(user, items.First(i => i.Id == id))?.Played == true, user.Id);
+        return chosen is { } id ? ToDto(items.First(i => i.Id == id)) : null;
+    }
+
+    private static TitleDto ToDto(BaseItem i) => new(i.Id.ToString("N"), i.Name ?? string.Empty, i.ProductionYear, i.HasImage(ImageType.Primary, 0));
 
     private SectionDto Movies(UserYear y, User user) => new(y.Movies, Titles(y.TopMovies, user), Titles(y.MissedMovies, user));
 
@@ -199,7 +223,7 @@ public class WrappedController : ControllerBase
         .Select(i => _library.GetItemById(i))
         .Where(i => i is not null && i.IsVisibleStandalone(user))
         .Take(ListSize)
-        .Select(i => new TitleDto(i!.Id.ToString("N"), i.Name ?? string.Empty, i.ProductionYear, i.HasImage(ImageType.Primary, 0)))
+        .Select(i => ToDto(i!))
         .ToList();
 
     private async Task<User?> SessionUser()

@@ -25,6 +25,15 @@
                         <input is="emby-input" type="number" id="WrappedYear" label="Año" required min="2000" max="2200" />
                     </div>
                     <details class="wrMore">
+                        <summary>Recomendación final</summary>
+                        <p class="fieldDescription">Al final, cada persona ve la primera peli de esta lista que no tenga marcada como vista. Si las ha visto todas, una de la lista al azar. Vacía, no sale.</p>
+                        <ol id="WrappedPicks" class="wrPicks"></ol>
+                        <div class="inputContainer">
+                            <input is="emby-input" type="search" id="WrappedPickSearch" label="Añadir una peli" autocomplete="off" />
+                        </div>
+                        <ul id="WrappedPickFound" class="wrFound"></ul>
+                    </details>
+                    <details class="wrMore">
                         <summary>Nombre, logo y colores</summary>
                         <div class="inputContainer">
                             <input is="emby-input" type="text" id="WrappedServer" label="Nombre del servidor" maxlength="40" />
@@ -46,7 +55,7 @@
                     </details>
                     <details class="wrMore">
                         <summary>Textos</summary>
-                        <p class="fieldDescription">Puedes usar {usuario}, {servidor}, {titulo}, {año}, {n}, {puesto}, {horas} y {dia}, y poner *entre asteriscos* lo que quieras resaltar. Una frase vacía no sale.</p>
+                        <p class="fieldDescription">Puedes usar {usuario}, {servidor}, {titulo}, {año}, {n}, {puesto}, {total}, {horas} y {dia}, y poner *entre asteriscos* lo que quieras resaltar. Una frase vacía no sale.</p>
                         <div id="WrappedTexts">Cargando…</div>
                     </details>
                     <button is="emby-button" type="submit" class="raised button-submit block"><span>Guardar</span></button>
@@ -69,6 +78,13 @@
             .wrText button { visibility: hidden; }
             .wrText.changed button { visibility: visible; }
             .wrRadio { display: block; padding: .5em 0; cursor: pointer; }
+            .wrPicks { margin: 0 0 1em; padding-left: 1.6em; }
+            .wrPicks li { display: flex; align-items: center; gap: .4em; padding: .2em 0; }
+            .wrPicks li span { flex: 1; }
+            .wrPicks button, .wrFound button { font: inherit; padding: .3em .6em; cursor: pointer; }
+            .wrFound { list-style: none; margin: -.8em 0 1.2em; padding: 0; }
+            .wrFound button { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; }
+            .wrFound button:hover, .wrFound button:focus { background: rgba(128, 128, 128, .2); }
             #WrappedUsers.noPilot .wrPilot { display: none; }
             #WrappedUsers table { border-collapse: collapse; width: 100%; }
             #WrappedUsers th, #WrappedUsers td { padding: .55em .8em .55em 0; text-align: right; border-bottom: 1px solid rgba(128, 128, 128, .25); vertical-align: top; }
@@ -90,11 +106,11 @@
 
                 function row(u) {
                     var tr = make("tr");
-                    tr.appendChild(make("td", u.Rank ? u.Rank + ".º" : "–"));
+                    tr.appendChild(make("td", u.Rank ? u.Rank + ".º de " + ranked : "–"));
                     var who = make("td"), more = make("details"), dl = make("dl");
                     more.appendChild(make("summary", u.User));
                     [["Pelis populares que ha visto", u.Movies.Top], ["Pelis populares que no ha visto", u.Movies.Missed],
-                     ["Series populares que ha visto", u.Series.Top], ["Series que le recomendamos", u.Series.ForYou]].forEach(function (p) {
+                     ["Series populares que ha visto", u.Series.Top], ["Series que le recomendamos", u.Series.ForYou], ["Recomendación final", u.Pick ? [u.Pick] : []]].forEach(function (p) {
                         dl.appendChild(make("dt", p[0])); dl.appendChild(make("dd", names(p[1])));
                     });
                     if (u.Day) {
@@ -119,6 +135,61 @@
                     return Array.prototype.filter.call(page.querySelectorAll("[" + attribute + "]"), function (b) { return b.checked === checked; }).map(function (b) { return b.getAttribute(attribute); });
                 }
 
+                var ranked = 0, picks = [];
+                function auth() { return { headers: { Authorization: 'MediaBrowser Token="' + ApiClient.accessToken() + '"' } }; }
+                function label(t) { return t.Name + (t.ProductionYear ? " (" + t.ProductionYear + ")" : ""); }
+
+                function drawPicks() {
+                    var host = $("#WrappedPicks");
+                    host.textContent = "";
+                    picks.forEach(function (p, i) {
+                        var li = make("li"), up = make("button", "↑"), down = make("button", "↓"), out = make("button", "Quitar");
+                        li.appendChild(make("span", p.label));
+                        [[up, "Subir", -1], [down, "Bajar", 1]].forEach(function (b) {
+                            b[0].type = "button"; b[0].setAttribute("aria-label", b[1] + " " + p.label);
+                            b[0].disabled = (i + b[2]) < 0 || (i + b[2]) >= picks.length;
+                            b[0].addEventListener("click", function () { var t = picks[i]; picks[i] = picks[i + b[2]]; picks[i + b[2]] = t; drawPicks(); });
+                            li.appendChild(b[0]);
+                        });
+                        out.type = "button"; out.setAttribute("aria-label", "Quitar " + p.label);
+                        out.addEventListener("click", function () { picks.splice(i, 1); drawPicks(); });
+                        li.appendChild(out); host.appendChild(li);
+                    });
+                }
+
+                function loadPicks(ids) {
+                    picks = ids.map(function (id) { return { id: id, label: "…" }; });
+                    drawPicks();
+                    if (!ids.length) { return; }
+                    ApiClient.getItems(ApiClient.getCurrentUserId(), { Ids: ids.join(","), Fields: "ProductionYear" }).then(function (r) {
+                        var byId = {};
+                        r.Items.forEach(function (t) { byId[t.Id] = label(t); });
+                        picks.forEach(function (p) { p.label = byId[p.id] || "No está en la biblioteca"; });
+                        drawPicks();
+                    });
+                }
+
+                var searching;
+                $("#WrappedPickSearch").addEventListener("input", function () {
+                    var term = this.value.trim(), found = $("#WrappedPickFound");
+                    clearTimeout(searching);
+                    if (term.length < 2) { found.textContent = ""; return; }
+                    searching = setTimeout(function () {
+                        ApiClient.getItems(ApiClient.getCurrentUserId(), { SearchTerm: term, IncludeItemTypes: "Movie", Recursive: true, Limit: 8, Fields: "ProductionYear" }).then(function (r) {
+                            found.textContent = "";
+                            r.Items.forEach(function (t) {
+                                var li = make("li"), b = make("button", label(t));
+                                b.type = "button";
+                                b.addEventListener("click", function () {
+                                    if (!picks.some(function (p) { return p.id === t.Id; })) { picks.push({ id: t.Id, label: label(t) }); drawPicks(); }
+                                    found.textContent = ""; $("#WrappedPickSearch").value = ""; $("#WrappedPickSearch").focus();
+                                });
+                                li.appendChild(b); found.appendChild(li);
+                            });
+                        });
+                    }, 250);
+                });
+
                 function audience() { var r = $("[name=WrappedAudience]:checked"); return r ? r.value : "Nobody"; }
                 function syncPilot() { $("#WrappedUsers").classList.toggle("noPilot", audience() !== "Pilot"); }
 
@@ -128,7 +199,7 @@
                 function loadTexts(changes) {
                     var host = $("#WrappedTexts"), changed = {};
                     changes.forEach(function (c) { changed[c.Key] = c.Text; });
-                    fetch(ApiClient.serverAddress() + "/Wrapped/Admin/Texts", { headers: { Authorization: 'MediaBrowser Token="' + ApiClient.accessToken() + '"' } }).then(function (r) {
+                    fetch(ApiClient.serverAddress() + "/Wrapped/Admin/Texts", auth()).then(function (r) {
                         return r.ok ? r.json() : Promise.reject(r.status);
                     }).then(function (texts) {
                         var groups = {};
@@ -149,11 +220,13 @@
 
                 function loadUsers() {
                     var host = $("#WrappedUsers");
-                    fetch(ApiClient.serverAddress() + "/Wrapped/Admin/Users", { headers: { Authorization: 'MediaBrowser Token="' + ApiClient.accessToken() + '"' } }).then(function (r) {
+                    fetch(ApiClient.serverAddress() + "/Wrapped/Admin/Users", auth()).then(function (r) {
                         return r.ok ? r.json() : Promise.reject(r.status);
                     }).then(function (d) {
                         host.textContent = "";
                         if (!d.HasHistory) { host.textContent = "No hay historial. Hace falta el plugin Playback Reporting, que es quien lo guarda."; return; }
+                        ranked = d.Ranked;
+                        host.appendChild(make("p", d.Ranked + " personas con puesto, de " + d.Accounts + " cuentas."));
                         var table = make("table"), head = make("tr");
                         ["Puesto", "Persona", "Pelis", "Series", "Episodios", "Horas", "Cuenta", "Piloto"].forEach(function (t) { head.appendChild(make("th", t)); });
                         head.lastChild.className = "wrPilot";
@@ -170,7 +243,7 @@
                         $("#WrappedTitle").value = c.Title; $("#WrappedYear").value = c.Year;
                         $("#WrappedServer").value = c.ServerName; showLogo(c.Logo);
                         $("#WrappedAccent").value = c.AccentColor; $("#WrappedSecond").value = c.SecondColor; $("#WrappedDark").value = c.DarkColor; $("#WrappedLight").value = c.LightColor;
-                        loadTexts(c.Texts);
+                        loadTexts(c.Texts); loadPicks(c.PickIds || []);
                         Dashboard.hideLoadingMsg();
                     });
                     loadUsers();
@@ -197,6 +270,7 @@
                         if ($("[data-key]")) {
                             c.Texts = Array.prototype.filter.call(page.querySelectorAll("[data-key]"), function (i) { return i.value !== i.getAttribute("data-default"); }).map(function (i) { return { Key: i.getAttribute("data-key"), Text: i.value }; });
                         }
+                        c.PickIds = picks.map(function (p) { return p.id; });
                         if ($("[data-user]")) { c.ExcludedUserIds = ids("data-user", false); c.PilotUserIds = ids("data-pilot", true); }
                         return ApiClient.updatePluginConfiguration(pluginId, c);
                     }).then(function (r) { Dashboard.processPluginConfigurationUpdateResult(r); loadUsers(); });

@@ -39,6 +39,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Cuentas que no puntúan ni cuentan para lo popular (por ejemplo, la de una tele compartida).</summary>
     public List<string> ExcludedUserIds { get; set; } = new();
 
+    /// <summary>Pelis que el administrador recomienda al final, en orden. Cada persona ve la primera que no tiene marcada como vista.</summary>
+    public List<string> PickIds { get; set; } = new();
+
     public bool IsFor(Guid userId) => AudienceRule.Includes(Audience, PilotUserIds, userId);
 
     public string DisplayTitle() => Title.Replace("{año}", Year.ToString(CultureInfo.InvariantCulture), StringComparison.OrdinalIgnoreCase);
