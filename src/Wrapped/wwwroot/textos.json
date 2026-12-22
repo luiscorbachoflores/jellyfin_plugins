@@ -528,6 +528,12 @@
     "text": "Puesto {puesto}"
   },
   {
+    "key": "puesto.de_total",
+    "section": "Tu puesto",
+    "label": "Debajo del número: de cuántas personas con puesto. {total} es el número de personas que vieron algo",
+    "text": "de {total}"
+  },
+  {
     "key": "puesto.titulo_primero",
     "section": "Tu puesto",
     "label": "Titular cuando queda en el puesto 1",
@@ -622,6 +628,36 @@
     "section": "Tu puesto",
     "label": "Frase secundaria cuando no tiene puesto",
     "text": "Te guardamos la butaca caliente para el próximo"
+  },
+  {
+    "key": "recomendada.aria",
+    "section": "Recomendación final",
+    "label": "Descripción accesible de la recomendación del administrador",
+    "text": "La recomendación de {servidor}"
+  },
+  {
+    "key": "recomendada.etiqueta",
+    "section": "Recomendación final",
+    "label": "Etiqueta de arriba",
+    "text": "Antes de los créditos"
+  },
+  {
+    "key": "recomendada.titulo",
+    "section": "Recomendación final",
+    "label": "Titular",
+    "text": "Te dejamos *una más*"
+  },
+  {
+    "key": "recomendada.subtitulo",
+    "section": "Recomendación final",
+    "label": "Frase de debajo del titular",
+    "text": "Elegida a mano en {servidor} para ti"
+  },
+  {
+    "key": "recomendada.destacada",
+    "section": "Recomendación final",
+    "label": "Etiqueta de la ficha de la peli",
+    "text": "Para tu próxima sesión"
   },
   {
     "key": "cierre.aria",

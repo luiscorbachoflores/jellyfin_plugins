@@ -41,7 +41,7 @@
             return { name: t.Name, year: t.Year || null, episodes: t.Episodes || null, poster: t.HasPoster ? base() + '/Items/' + t.Id + '/Images/Primary?fillHeight=720&quality=88' : null };
         }
         function titles(list) { return list.map(one); }
-        return { texts: d.Look.Texts, server: server(d.Look), title: d.Title, year: d.Year, user: d.User, rank: d.Rank || null, 
+        return { texts: d.Look.Texts, server: server(d.Look), title: d.Title, year: d.Year, user: d.User, rank: d.Rank || null, ranked: d.Ranked || null, pick: d.Pick ? one(d.Pick) : null,
             movies: { count: d.Movies.Count, top: titles(d.Movies.Top), missed: titles(d.Movies.Missed) },
             series: { count: d.Series.Count, top: titles(d.Series.Top), forYou: titles(d.Series.ForYou) },
             day: d.Day ? { date: d.Day.Date, hours: d.Day.Hours, titles: titles(d.Day.Titles) } : null };

@@ -456,6 +456,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.0.4.0",
+                "changelog": "El puesto dice de cuántas personas (las que vieron algo), y al final sale una peli elegida por el administrador: la primera de su lista que esa persona no tenga marcada como vista.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/wrapped-v1.0.4.0/Wrapped_12.2.0.zip",
+                "checksum": "c7dafc0529de813cd6fd33875c71cfa7",
+                "timestamp": "2026-12-22T10:59:18Z"
+            },
+            {
                 "version": "1.0.3.0",
                 "changelog": "La apertura convierte el icono en el logotipo del servidor si el diseño lo trae, las palomitas llueven y saltan, el logo siempre termina en su forma original y la espera muestra el icono entero.",
                 "targetAbi": "12.2.0.0",

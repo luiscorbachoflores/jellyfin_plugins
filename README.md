@@ -166,7 +166,7 @@ Codigo en [`src/Diary`](src/Diary).
 
 ## Wrapped (Resumen del año)
 
-El año de cada persona en `/wrapped`: cuánto ha visto, lo más popular que ha visto y lo que se le ha escapado, series recomendadas por sus gustos, el día que más vio y su puesto. Se publica primero para un piloto o directamente para todos, y se cambian el nombre, el logo, los colores y todas las frases. El administrador tiene los datos de todos en una tabla.
+El año de cada persona en `/wrapped`: cuánto ha visto, lo más popular que ha visto y lo que se le ha escapado, series recomendadas por sus gustos, el día que más vio, su puesto y una peli recomendada por el administrador. Se publica primero para un piloto o directamente para todos, y se cambian el nombre, el logo, los colores y todas las frases. El administrador tiene los datos de todos en una tabla.
 
 Cómo se calcula y cómo darle un diseño propio, en [docs/WRAPPED.md](docs/WRAPPED.md). Código en [`src/Wrapped`](src/Wrapped).
 
