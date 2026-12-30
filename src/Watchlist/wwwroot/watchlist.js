@@ -326,17 +326,20 @@
     var pendingActionSheetItem = null;
 
     function captureActionSheetContext(evt) {
-        // El boton "Mas" usa clases distintas en la rejilla (.itemAction, carta) y en la ficha
-        // (.btnMoreCommands): se detecta por el icono more_vert, comun a los dos sitios.
+        // Cualquier pulsacion olvida el titulo anterior: hay otros menus (resultados de subtitulos,
+        // desplegables) que tambien son actionSheet y no deben heredarlo.
+        pendingActionSheetItem = null;
         var btn = evt.target && evt.target.closest ? evt.target.closest('button, a') : null;
-        if (!btn || !btn.querySelector('.more_vert')) { return; }
-        var card = btn.closest('.card[data-id]');
-        if (card) {
-            pendingActionSheetItem = normId(card.getAttribute('data-id'));
+        if (!btn) { return; }
+        // Solo el "Mas" de un titulo: el de la ficha (.btnMoreCommands) o el de una caratula o
+        // fila de lista (data-action="menu").
+        if (btn.classList.contains('btnMoreCommands')) {
+            pendingActionSheetItem = currentDetailId();
             return;
         }
-        var id = currentDetailId();
-        pendingActionSheetItem = id || null;
+        if (btn.getAttribute('data-action') !== 'menu') { return; }
+        var holder = btn.closest('[data-id]');
+        if (holder) { pendingActionSheetItem = normId(holder.getAttribute('data-id')); }
     }
 
     function injectActionSheetItem() {

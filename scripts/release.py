@@ -34,10 +34,10 @@ PLUGINS = {
         overview='Cada película que terminas de ver (o marcas como vista) se apunta sola en tu diario privado, con su fecha. Puedes cambiar la fecha, puntuar en medias estrellas, comentar, añadir películas a mano e importar lo que Jellyfin ya tenía como visto. Incluye el resumen «Tu año de cine». El administrador solo ve cuántas entradas tiene cada usuario.',
         changelog='«Mi diario» sale siempre en los ajustes del usuario, no solo en el menú de arriba, y su línea ocupa todo el ancho, como las demás.'),
     'Watchlist': dict(
-        name='Watchlist', guid='351f939b-307a-44c6-a027-3b23fa1596a3', version='1.3.0.0', category='General', icon='watchlist-icon.png',
+        name='Watchlist', guid='351f939b-307a-44c6-a027-3b23fa1596a3', version='1.3.1.0', category='General', icon='watchlist-icon.png',
         description='Lista personal «para ver» por usuario: «Mi lista» en el menú del usuario abre su propia pantalla, y botón en el menú de tres puntos de cualquier carátula o ficha.',
         overview='Lista personal para ver por usuario (distinta de Favoritos), ahora en una pantalla propia en #/watchlist con filtros, orden y «Sorpréndeme».',
-        changelog='Botón de marcador en la ficha de películas y series para añadir o quitar de Mi lista. Ocupa el sitio del botón de tráiler, que se oculta. La línea de «Mi lista» en los ajustes del usuario ocupa todo el ancho, como las demás.'),
+        changelog='«Añadir a mi lista» ya no aparece en otros menús, como el de descargar subtítulos. En las vistas de lista, el menú de tres puntos actúa sobre el título de su fila.'),
     'AdminMessages': dict(
         name='AdminMessages', guid='31e66f0b-a8e4-4e8a-be19-cf9d3678c691', version='1.0.2.0', category='General', icon='admin-messages-icon.png',
         description='Permite al administrador dejar avisos persistentes a los usuarios, que estos ven en una bandeja la siguiente vez que entren.',

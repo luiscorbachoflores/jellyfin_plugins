@@ -351,6 +351,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.3.1.0",
+                "changelog": "«Añadir a mi lista» ya no aparece en otros menús, como el de descargar subtítulos. En las vistas de lista, el menú de tres puntos actúa sobre el título de su fila.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/watchlist-v1.3.1.0/Watchlist_12.2.0.zip",
+                "checksum": "415f56b6b3ba76289d3fe37eb55d9ca8",
+                "timestamp": "2026-12-30T08:39:03Z"
+            },
+            {
                 "version": "1.3.0.0",
                 "changelog": "Botón de marcador en la ficha de películas y series para añadir o quitar de Mi lista. Ocupa el sitio del botón de tráiler, que se oculta. La línea de «Mi lista» en los ajustes del usuario ocupa todo el ancho, como las demás.",
                 "targetAbi": "12.2.0.0",
