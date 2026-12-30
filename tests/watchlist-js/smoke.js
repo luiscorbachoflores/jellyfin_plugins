@@ -36,6 +36,7 @@ const MODERN_MENU = `
   </ul></div>
 </div>
 <button id="avatar">avatar</button>
+<div id="fallbackPage"></div>
 <script>
 // Aproxima el cierre de MUI: Escape sobre el menu lo oculta (visibility:hidden, keepMounted).
 document.addEventListener('keydown', function (e) {
@@ -52,7 +53,8 @@ const LEGACY_PAGE = `
     <div class="listItemBody"><div class="listItemBodyText">Perfil</div></div></div>
   </a>
   <a class="lnkDisplay listItem-border" href="#/mypreferencesdisplay"><div class="listItem">Pantalla</div></a>
-</div>`;
+</div>
+<div id="fallbackPage"></div>`;
 
 const DETAILS = `
 <div id="detailsRoot">
@@ -62,7 +64,8 @@ const DETAILS = `
   <div class="page itemDetailPage" id="newView"><div class="mainDetailButtons" id="newButtons">
     <button class="button-flat detailButton btnPlay"><div class="detailButton-content"><span class="material-icons detailButton-icon play_arrow"></span></div></button>
     <button class="button-flat detailButton btnUserRating"><div class="detailButton-content"><span class="material-icons detailButton-icon favorite"></span></div></button>
-    <button class="button-flat detailButton btnMore"><div class="detailButton-content"><span class="material-icons detailButton-icon more_vert"></span></div></button>
+    <button class="button-flat btnPlayTrailer detailButton"><div class="detailButton-content"><span class="material-icons detailButton-icon theaters"></span></div></button>
+    <button class="button-flat btnMoreCommands detailButton"><div class="detailButton-content"><span class="material-icons detailButton-icon more_vert"></span></div></button>
   </div></div>
 </div>`;
 
@@ -105,6 +108,25 @@ async function newPage(browser, body, hash, opts) {
   return { page, errors, calls, db, ctx };
 }
 
+// Marcado de los botones «⋮» y de la fila de resultados de subtitulos, tomado de jellyfin-web 12.2.
+const CARDS = `
+<div class="card" data-id="${EPISODE}"><button class="itemAction" data-action="menu" id="cardEpisode"><span class="material-icons more_vert">m</span></button></div>
+<div class="card" data-id="${MOVIE}"><button class="itemAction" data-action="menu" id="cardMovie"><span class="material-icons more_vert">m</span></button></div>
+<div class="listItem" data-id="${MOVIE}"><button class="listItemButton itemAction" data-action="menu" id="rowMovie"><span class="material-icons more_vert">l</span></button></div>
+<div class="listItem listItem-border btnOptions" data-subid="x" id="subtitle">resultado de subtitulo</div>`;
+
+// Lo que hace jellyfin-web al abrir un menu, sea de un titulo o de otra cosa.
+async function openSheet(page) {
+  await page.evaluate(() => {
+    document.querySelectorAll('.actionSheet').forEach((e) => e.remove());
+    const d = document.createElement('div');
+    d.className = 'actionSheet opened';
+    d.innerHTML = '<div class="actionSheetScroller"><button class="actionSheetMenuItem">Descargar</button></div>';
+    document.body.appendChild(d);
+  });
+  await page.waitForTimeout(250);
+}
+
 const results = [];
 async function test(name, fn) {
   try { await fn(); results.push([name, true]); console.log('ok   - ' + name); }
@@ -142,9 +164,10 @@ async function test(name, fn) {
     assert.strictEqual(info.settingsPath, 'M1 1z', 'Settings icon must stay untouched');
     assert.strictEqual(info.settingsText, 'Ajustes');
     await page.click(sel);
-    await page.waitForSelector('[role="dialog"][aria-modal="true"]');
+    await page.waitForSelector('#fallbackPage .wlEmpty');
+    assert.strictEqual(await page.evaluate(() => location.hash), '#/watchlist');
     assert.strictEqual(await page.evaluate(() => getComputedStyle(document.getElementById('app-user-menu')).visibility), 'hidden');
-    assert.ok((await page.textContent('.watchlistEmpty')).indexOf('Tu lista está vacía') === 0);
+    assert.ok((await page.textContent('.wlEmpty')).indexOf('Tu lista está vacía') === 0);
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
@@ -183,24 +206,23 @@ async function test(name, fn) {
     assert.ok(/\bperson\b/.test(info.origIcon)); assert.strictEqual(info.origText, 'Perfil');
     assert.strictEqual(await page.locator(sel).count(), 1);
     await page.click(sel);
-    await page.waitForSelector('[role="dialog"]');
-    assert.strictEqual(await page.evaluate(() => location.hash), '', 'click must not navigate');
-    await page.keyboard.press('Escape');
-    await page.waitForSelector('[role="dialog"]', { state: 'detached' });
+    await page.waitForSelector('#fallbackPage .wlEmpty');
+    assert.strictEqual(await page.evaluate(() => location.hash), '#/watchlist');
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
 
-  await test('detail: button only in the visible view, after btnUserRating, toggles with POST/DELETE', async () => {
+  await test('detail: button only in the visible view, in place of the trailer, toggles with POST/DELETE', async () => {
     const { page, errors, calls, db, ctx } = await newPage(browser, DETAILS, '#/details?id=' + MOVIE);
     await page.waitForSelector('#newButtons [data-watchlist="detail"]');
     assert.strictEqual(await page.locator('[data-watchlist="detail"]').count(), 1);
     assert.strictEqual(await page.locator('#oldButtons [data-watchlist="detail"]').count(), 0);
-    assert.ok(await page.evaluate(() => document.querySelector('[data-watchlist="detail"]').previousElementSibling.classList.contains('btnUserRating')));
+    assert.ok(await page.evaluate(() => document.querySelector('[data-watchlist="detail"]').nextElementSibling.classList.contains('btnPlayTrailer')));
+    assert.ok(!(await page.isVisible('#newButtons .btnPlayTrailer')), 'trailer must be hidden');
     const btn = page.locator('[data-watchlist="detail"]');
     assert.strictEqual(await btn.getAttribute('aria-pressed'), 'false');
-    assert.strictEqual(await btn.getAttribute('aria-label'), 'Añadir a mi lista');
-    assert.strictEqual(await btn.getAttribute('class'), 'button-flat detailButton');
+    assert.strictEqual(await btn.getAttribute('title'), 'Añadir a mi lista');
+    assert.strictEqual(await btn.getAttribute('class'), 'button-flat btnWatchlist detailButton emby-button');
     await btn.click();
     await page.waitForFunction(() => document.querySelector('[data-watchlist="detail"]').getAttribute('aria-pressed') === 'true');
     assert.ok(await page.locator('[data-watchlist="detail"] .bookmark').count() === 1);
@@ -258,27 +280,44 @@ async function test(name, fn) {
     await ctx.close();
   });
 
-  await test('view: lists items escaped, remove button, card click navigates and closes, hashchange closes', async () => {
+  await test('view: lists items escaped, remove button, card click opens the details page', async () => {
     const items = [
-      { ItemId: '0123456789abcdef0123456789abcdef', Name: '<img src=x onerror=window.__pwned=1>', Type: 'Movie', ProductionYear: 1999, HasPrimaryImage: false, AddedUtc: 'x' },
+      { ItemId: MOVIE, Name: '<img src=x onerror=window.__pwned=1>', Type: 'Movie', ProductionYear: 1999, HasPrimaryImage: false, AddedUtc: 'x' },
       { ItemId: 'aaaaaaaabbbbccccddddeeeeeeeeeeee', Name: 'Serie', Type: 'Series', ProductionYear: null, HasPrimaryImage: true, AddedUtc: 'y' },
     ];
-    const { page, errors, calls, ctx } = await newPage(browser, MODERN_MENU, '#/home?watchlist=open', { items });
-    await page.waitForSelector('.watchlistCard');
-    assert.strictEqual(await page.locator('.watchlistCard').count(), 2);
+    const { page, errors, calls, ctx } = await newPage(browser, '<div id="fallbackPage"></div>', '#/home?watchlist=open', { items });
+    await page.waitForSelector('.wlCard');
+    assert.strictEqual(await page.locator('.wlCard').count(), 2);
     assert.strictEqual(await page.evaluate(() => window.__pwned), undefined);
-    assert.strictEqual(await page.locator('.watchlistCard img.watchlistPoster').count(), 1);
-    assert.ok(await page.evaluate(() => document.querySelector('.watchlistOverlay').style.backgroundColor) === 'rgb(20, 30, 40)');
-    await page.click('.watchlistCard:nth-child(2) .watchlistCardRemove');
-    await page.waitForFunction(() => document.querySelectorAll('.watchlistCard').length === 1);
+    assert.strictEqual(await page.locator('.wlCard img.wlPoster').count(), 1);
+    await page.hover('.wlCard:nth-child(2)');
+    await page.click('.wlCard:nth-child(2) .wlRemove');
+    await page.waitForFunction(() => document.querySelectorAll('.wlCard').length === 1);
     assert.ok(calls.some((c) => c.indexOf('DELETE /Watchlist/Items/aaaaaaaabbbbccccddddeeeeeeeeeeee') === 0));
-    await page.click('.watchlistCardOpen');
-    await page.waitForSelector('[role="dialog"]', { state: 'detached' });
-    assert.ok((await page.evaluate(() => location.hash)).indexOf('#/details?id=0123456789abcdef') === 0);
-    await page.evaluate(() => { location.hash = '#/home?watchlist=open'; });
-    await page.waitForSelector('[role="dialog"]');
-    await page.evaluate(() => { location.hash = '#/home'; });
-    await page.waitForSelector('[role="dialog"]', { state: 'detached' });
+    await page.click('.wlOpen');
+    assert.strictEqual(await page.evaluate(() => location.hash), '#/details?id=' + MOVIE);
+    assert.deepStrictEqual(errors, []);
+    await ctx.close();
+  });
+
+  await test('actionsheet: the list entry only appears in the menu of a title', async () => {
+    const { page, errors, ctx } = await newPage(browser, DETAILS + CARDS, '#/details?id=' + MOVIE);
+    await page.waitForSelector('[data-watchlist="detail"]');
+    const entry = page.locator('[data-watchlist="actionsheet"]');
+    for (const button of ['#newButtons .btnMoreCommands', '#cardMovie', '#rowMovie']) {
+      await page.click(button);
+      await openSheet(page);
+      assert.strictEqual(await entry.count(), 1, button);
+      assert.strictEqual(await entry.getAttribute('data-item-id'), MOVIE, button);
+    }
+    await page.click('#cardEpisode');
+    await openSheet(page);
+    assert.strictEqual(await entry.count(), 0, 'episode');
+    // Regresion: tras el «⋮» de un titulo, el menu «Descargar» de un subtitulo no hereda la entrada.
+    await page.click('#newButtons .btnMoreCommands');
+    await page.click('#subtitle');
+    await openSheet(page);
+    assert.strictEqual(await entry.count(), 0, 'subtitle results');
     assert.deepStrictEqual(errors, []);
     await ctx.close();
   });
