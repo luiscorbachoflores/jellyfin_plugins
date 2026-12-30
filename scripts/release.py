@@ -44,9 +44,9 @@ PLUGINS = {
         overview='Bandeja de avisos persistentes del administrador.',
         changelog='Entrada «Mensajes a usuarios» en el menú del panel de administración.'),
     'Reviews': dict(
-        name='Reviews', guid='b7e1b6b4-6b1a-4a1a-9c1a-6f0b1e9c2d31', version='1.7.0.0', category='General', icon='reviews-icon.png',
+        name='Reviews', guid='b7e1b6b4-6b1a-4a1a-9c1a-6f0b1e9c2d31', version='1.8.0.0', category='General', icon='reviews-icon.png',
         description='Reviews', overview='Reviews',
-        changelog='Las reseñas nuevas quedan en el registro de actividad, para que un plugin de avisos (por ejemplo Telegram Notifications) pueda notificarlas. Las anónimas se anotan sin nombre.'),
+        changelog='El sello de las reseñas se configura en el plugin: eliges el usuario y el texto. Viene sin usuario, así que hay que indicarlo para que salga.'),
     'WeeklyPick': dict(
         name='Recomendación Semanal', guid='63a86ee3-680e-4577-8a85-a0594cd8548a', version='1.5.3.0', category='General', icon='weekly-pick-icon.png',
         description='Recomendación semanal.', overview='Recomendación semanal.',

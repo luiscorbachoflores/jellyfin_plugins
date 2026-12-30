@@ -8,6 +8,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "1.8.0.0",
+                "changelog": "El sello de las reseñas se configura en el plugin: eliges el usuario y el texto. Viene sin usuario, así que hay que indicarlo para que salga.",
+                "targetAbi": "12.2.0.0",
+                "sourceUrl": "https://github.com/luiscorbachoflores/jellyfin_plugins/releases/download/reviews-v1.8.0.0/Reviews_12.2.0.zip",
+                "checksum": "16fd6633efb9689fc76b7bc238c37412",
+                "timestamp": "2026-12-30T09:15:22Z"
+            },
+            {
                 "version": "1.7.0.0",
                 "changelog": "Las reseñas nuevas quedan en el registro de actividad, para que un plugin de avisos (por ejemplo Telegram Notifications) pueda notificarlas. Las anónimas se anotan sin nombre.",
                 "targetAbi": "12.2.0.0",

@@ -455,8 +455,8 @@
             data.Reviews.forEach(function (r) {
                 var date = new Date(r.CreatedAt);
                 var dateStr = isNaN(date.getTime()) ? '' : date.toLocaleDateString();
-                // The director's (Tito's) review carries its own seal: "Nota del director".
-                var isDirector = /^tito$/i.test(String(r.DisplayName || '').trim());
+                // One reviewer, chosen in the plugin settings, carries a seal. The server sends its text.
+                var isDirector = !!r.Seal;
                 var item = h('div', { 'class': 'reviewItem' + (isDirector ? ' isDirector' : ''), 'data-review-id': String(r.Id) });
                 var head = h('div', { 'class': 'reviewHead' }, [
                     h('span', { 'class': 'reviewUser', text: r.DisplayName }),
@@ -473,7 +473,7 @@
                 }
                 item.appendChild(head);
                 if (isDirector) {
-                    item.appendChild(h('div', { 'class': 'directorSeal', text: 'Nota del director' }));
+                    item.appendChild(h('div', { 'class': 'directorSeal', text: r.Seal }));
                 }
                 item.appendChild(r.Rating > 0
                     ? h('div', { 'class': 'reviewStarsDisplay' }, [buildStars(r.Rating, false)])

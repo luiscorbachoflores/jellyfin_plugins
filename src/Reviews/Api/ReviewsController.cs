@@ -110,11 +110,20 @@ public class ReviewsController : ControllerBase
                 r.Rating,
                 r.Comment,
                 r.CreatedAt,
-                currentUserId is not null && SameUser(r.UserId, currentUserId)))
+                currentUserId is not null && SameUser(r.UserId, currentUserId),
+                Seal(r.DisplayName, r.IsAnonymous)))
             .ToList();
         var rated = dtoList.Where(d => d.Rating > 0).ToList();
         var average = rated.Count > 0 ? Math.Round(rated.Average(d => d.Rating), 2) : 0;
         return Ok(new ReviewsResponseDto(average, dtoList.Count, rated.Count, dtoList));
+    }
+
+    /// <summary>Texto del sello si la reseña es de la persona elegida en la configuración. Una anónima no lo lleva: la delataría.</summary>
+    private static string? Seal(string displayName, bool anonymous)
+    {
+        var config = Plugin.Instance?.Configuration;
+        return !anonymous && !string.IsNullOrWhiteSpace(config?.SealUserName) && !string.IsNullOrWhiteSpace(config.SealText)
+            && string.Equals(displayName, config.SealUserName.Trim(), StringComparison.OrdinalIgnoreCase) ? config.SealText : null;
     }
 
     [HttpPost("{itemId}")]
@@ -181,7 +190,7 @@ public class ReviewsController : ControllerBase
             record.Rating > 0 ? FormattableString.Invariant($"{record.Rating:0.#}/5") : null,
             record.Comment).ConfigureAwait(false);
 
-        return Ok(new ReviewDto(record.Id, asAnonymous ? "Anónimo" : username, asAnonymous, record.Rating, record.Comment, record.CreatedAt, true));
+        return Ok(new ReviewDto(record.Id, asAnonymous ? "Anónimo" : username, asAnonymous, record.Rating, record.Comment, record.CreatedAt, true, Seal(record.DisplayName, record.IsAnonymous)));
     }
 
     [HttpPut("{itemId}/{reviewId:int}")]
@@ -221,7 +230,7 @@ public class ReviewsController : ControllerBase
             return NotFound();
         }
 
-        return Ok(new ReviewDto(updated.Id, updated.IsAnonymous ? "Anónimo" : updated.DisplayName, updated.IsAnonymous, updated.Rating, updated.Comment, updated.CreatedAt, true));
+        return Ok(new ReviewDto(updated.Id, updated.IsAnonymous ? "Anónimo" : updated.DisplayName, updated.IsAnonymous, updated.Rating, updated.Comment, updated.CreatedAt, true, Seal(updated.DisplayName, updated.IsAnonymous)));
     }
 
     [HttpDelete("{itemId}/{reviewId:int}")]
@@ -377,7 +386,7 @@ public class ReviewsController : ControllerBase
     }
 }
 
-public record ReviewDto(int Id, string DisplayName, bool IsAnonymous, double Rating, string Comment, string CreatedAt, bool CanManage);
+public record ReviewDto(int Id, string DisplayName, bool IsAnonymous, double Rating, string Comment, string CreatedAt, bool CanManage, string? Seal);
 
 public record ReviewsResponseDto(double Average, int Count, int RatedCount, IReadOnlyList<ReviewDto> Reviews);
 

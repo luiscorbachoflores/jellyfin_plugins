@@ -22,6 +22,15 @@
                         <input is="emby-input" type="text" id="TelegramChatId" name="TelegramChatId" />
                         <div class="fieldDescription">ID del chat o canal donde se enviarán los avisos de nuevas reseñas.</div>
                     </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="SealUserName">Usuario con sello (opcional)</label>
+                        <input is="emby-input" type="text" id="SealUserName" />
+                        <div class="fieldDescription">Sus reseñas salen destacadas con el texto de abajo. Las anónimas no llevan sello.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="SealText">Texto del sello</label>
+                        <input is="emby-input" type="text" id="SealText" maxlength="40" />
+                    </div>
                     <div>
                         <button is="emby-button" type="submit" class="raised button-submit block">
                             <span>Guardar</span>
@@ -39,6 +48,8 @@
                     ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                         document.querySelector("#TelegramBotToken").value = config.TelegramBotToken || "";
                         document.querySelector("#TelegramChatId").value = config.TelegramChatId || "";
+                        document.querySelector("#SealUserName").value = config.SealUserName || "";
+                        document.querySelector("#SealText").value = config.SealText || "";
                         Dashboard.hideLoadingMsg();
                     }).catch(function () { Dashboard.hideLoadingMsg(); });
                 });
@@ -49,6 +60,8 @@
                     ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                         config.TelegramBotToken = document.querySelector("#TelegramBotToken").value.trim();
                         config.TelegramChatId = document.querySelector("#TelegramChatId").value.trim();
+                        config.SealUserName = document.querySelector("#SealUserName").value.trim();
+                        config.SealText = document.querySelector("#SealText").value.trim();
                         ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
                             Dashboard.processPluginConfigurationUpdateResult(result);
                         });
