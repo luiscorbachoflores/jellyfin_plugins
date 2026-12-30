@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Solicitudes</title>
+</head>
+<body>
+    <div id="JellyAskRequestsPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button">
+        <style>
+            #JellyAskRequestsPage .jaRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 0;border-bottom:1px solid rgba(128,128,128,.25)}
+            #JellyAskRequestsPage .jaInfo{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}
+            #JellyAskRequestsPage .jaMeta{opacity:.75;font-size:.875em}
+            #JellyAskRequestsPage .jaActions{display:flex;gap:8px}
+            #JellyAskRequestsPage .jaBtn{margin:0;min-height:44px}
+            #JellyAskRequestsPage .jaPicker{flex:1 0 100%;display:flex;flex-direction:column;gap:8px}
+            #JellyAskRequestsPage .jaResults{display:flex;flex-wrap:wrap;gap:8px}
+            #JellyAskRequestsPage h3{margin:24px 0 0}
+        </style>
+        <div data-role="content">
+            <div class="content-primary">
+                <h2>Solicitudes</h2>
+                <p class="jaStatus" role="status"></p>
+                <h3 class="jaPendingTitle">Pendientes</h3>
+                <div class="jaPending"></div>
+                <h3 class="jaDoneTitle">Resueltas</h3>
+                <div class="jaDone"></div>
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var page = document.querySelector('#JellyAskRequestsPage');
+                var status = page.querySelector('.jaStatus');
+                var canNotify = false;
+
+                function el(tag, className, text) {
+                    var node = document.createElement(tag);
+                    if (className) { node.className = className; }
+                    if (text) { node.textContent = text; }
+                    return node;
+                }
+
+                function button(text, onClick, main) {
+                    var b = el('button', 'jaBtn raised emby-button' + (main ? ' button-submit' : ''), text);
+                    b.type = 'button';
+                    b.addEventListener('click', onClick);
+                    return b;
+                }
+
+                function call(type, path, body) {
+                    return ApiClient.ajax({
+                        type: type,
+                        url: ApiClient.getUrl('JellyAsk/Requests' + path),
+                        data: body ? JSON.stringify(body) : undefined,
+                        contentType: body ? 'application/json' : undefined,
+                        dataType: 'json'
+                    });
+                }
+
+                function act(path, body, done) {
+                    call('POST', path, body).then(function (result) {
+                        status.textContent = done(result);
+                        load();
+                    }, function () {
+                        status.textContent = 'No se pudo guardar el cambio. Recarga la página y prueba otra vez.';
+                        load();
+                    });
+                }
+
+                function who(r) {
+                    var date = new Date(r.CreatedUtc);
+                    return (r.UserName || 'usuario borrado') + (isNaN(date.getTime()) ? '' : ' · ' + date.toLocaleDateString('es', { day: 'numeric', month: 'short' }));
+                }
+
+                function picker(r) {
+                    var box = el('div', 'jaPicker');
+                    var input = el('input', 'emby-input');
+                    input.type = 'search';
+                    input.value = r.Text.slice(0, 80);
+                    input.setAttribute('aria-label', 'Buscar en la biblioteca');
+                    var hint = el('div', 'jaMeta');
+                    var results = el('div', 'jaResults');
+                    var notice = canNotify && r.UserName ? 'Al elegir un título se avisa a ' + r.UserName + '.' : 'No se enviará aviso.';
+                    var turn = 0;
+                    var timer = null;
+
+                    function search() {
+                        var mine = ++turn;
+                        var term = input.value.trim();
+                        results.textContent = '';
+                        if (!term) { hint.textContent = 'Escribe el título.'; return; }
+                        hint.textContent = 'Buscando…';
+                        ApiClient.getItems(ApiClient.getCurrentUserId(), { SearchTerm: term, IncludeItemTypes: 'Movie,Series', Recursive: true, Limit: 8 }).then(function (found) {
+                            if (mine !== turn) { return; }
+                            var items = found.Items || [];
+                            hint.textContent = items.length ? notice : 'No hay nada con ese nombre. Prueba con otro título.';
+                            items.forEach(function (item) {
+                                var name = item.Name + (item.ProductionYear ? ' (' + item.ProductionYear + ')' : '');
+                                results.appendChild(button(name, function () {
+                                    act('/' + r.Id + '/Resolve', { ItemId: item.Id }, function (res) {
+                                        return res.Notified ? 'Resuelta. Aviso enviado a ' + r.UserName + '.' : 'Resuelta, sin aviso.';
+                                    });
+                                }, true));
+                            });
+                        }, function () {
+                            if (mine === turn) { hint.textContent = 'No se pudo buscar.'; }
+                        });
+                    }
+
+                    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 300); });
+                    box.appendChild(input);
+                    box.appendChild(hint);
+                    box.appendChild(results);
+                    search();
+                    return box;
+                }
+
+                function pendingRow(r) {
+                    var row = el('div', 'jaRow');
+                    var info = el('div', 'jaInfo');
+                    info.appendChild(el('div', '', r.Text));
+                    info.appendChild(el('div', 'jaMeta', who(r)));
+                    row.appendChild(info);
+                    var choose = button('Ya está', function () {
+                        var open = row.querySelector('.jaPicker');
+                        if (open) { open.remove(); } else { row.appendChild(picker(r)); row.querySelector('.jaPicker input').focus(); }
+                        choose.setAttribute('aria-expanded', open ? 'false' : 'true');
+                    }, true);
+                    choose.setAttribute('aria-expanded', 'false');
+                    var actions = el('div', 'jaActions');
+                    actions.appendChild(choose);
+                    actions.appendChild(button('Descartar', function () {
+                        act('/' + r.Id + '/Dismiss', null, function () { return 'Descartada. Está en Resueltas por si quieres recuperarla.'; });
+                    }));
+                    row.appendChild(actions);
+                    return row;
+                }
+
+                function doneRow(r) {
+                    var row = el('div', 'jaRow');
+                    var info = el('div', 'jaInfo');
+                    info.appendChild(el('div', '', r.Status === 'resolved' ? r.Text + ' → ' + r.ItemName : r.Text));
+                    info.appendChild(el('div', 'jaMeta', who(r) + ' · ' + (r.Status === 'dismissed' ? 'descartada' : (r.Notified ? 'aviso enviado' : 'sin aviso'))));
+                    row.appendChild(info);
+                    if (r.Status === 'dismissed') {
+                        row.appendChild(button('Recuperar', function () {
+                            act('/' + r.Id + '/Reopen', null, function () { return 'Vuelve a estar pendiente.'; });
+                        }));
+                    }
+                    return row;
+                }
+
+                function load() {
+                    call('GET', '').then(function (data) {
+                        canNotify = data.CanNotify;
+                        var pending = data.Requests.filter(function (r) { return r.Status === 'pending'; });
+                        var done = data.Requests.filter(function (r) { return r.Status !== 'pending'; });
+                        var pendingBox = page.querySelector('.jaPending');
+                        var doneBox = page.querySelector('.jaDone');
+                        pendingBox.textContent = '';
+                        doneBox.textContent = '';
+                        page.querySelector('.jaPendingTitle').textContent = 'Pendientes (' + pending.length + ')';
+                        page.querySelector('.jaDoneTitle').hidden = !done.length;
+                        pending.forEach(function (r) { pendingBox.appendChild(pendingRow(r)); });
+                        done.forEach(function (r) { doneBox.appendChild(doneRow(r)); });
+                        if (!pending.length) { pendingBox.appendChild(el('p', 'jaMeta', 'No hay solicitudes pendientes.')); }
+                        if (!canNotify) { status.textContent = 'Para avisar a quien pide hace falta AdminMessages 1.1 o posterior.'; }
+                    }, function () {
+                        status.textContent = 'No se pudieron cargar las solicitudes.';
+                    });
+                }
+
+                page.addEventListener('pageshow', function () { status.textContent = ''; load(); });
+            })();
+        </script>
+    </div>
+</body>
+</html>

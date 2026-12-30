@@ -10,6 +10,7 @@ Panel de control → Actividad.
 | Tipo | Plugin | Elemento (`ItemId`) | Detalle (`ShortOverview`) | Texto (`Overview`) |
 | --- | --- | --- | --- | --- |
 | `JellyAskRequest` | JellyAsk | – | quién lo pide | la petición |
+| `JellyAskFulfilled` | JellyAsk | el título | quién lo pidió | nombre y año del título |
 | `WatchlistAdded` | Watchlist | el título | – | – |
 | `WatchlistRemoved` | Watchlist | el título | – | – |
 | `BlogPostPublished` | Blog | – | – | título de la entrada |
@@ -17,7 +18,7 @@ Panel de control → Actividad.
 | `ReviewAdded` | Reviews | el título | nota (`4.5/5`) | la reseña |
 | `WrappedOpened` | Wrapped | – | título del resumen | – |
 
-`UserId` es quien lo hace. El nombre de la entrada (`Name`) es una frase completa, para que se entienda en el panel.
+`UserId` es quien lo hace, salvo en `JellyAskFulfilled`, donde es quien pidió el título: AdminMessages le deja un mensaje. El nombre de la entrada (`Name`) es una frase completa, para que se entienda en el panel.
 
 ## Reglas
 

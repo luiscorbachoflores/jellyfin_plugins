@@ -268,7 +268,7 @@
             var dateStr = isNaN(date.getTime()) ? '' : date.toLocaleString();
             var readBtn = m.IsRead ? '' : '<button type="button" class="adminMessageReadBtn" data-id="' + m.Id + '">Marcar leído</button>';
             var linkBtn = m.Link
-                ? '<a class="adminMessageLinkBtn" href="' + escapeHtml(m.Link) + '" target="_blank" rel="noopener noreferrer">Abrir enlace</a>'
+                ? '<a class="adminMessageLinkBtn" href="' + escapeHtml(m.Link) + '"' + (m.Link.charAt(0) === '#' ? '>Ver ficha</a>' : ' target="_blank" rel="noopener noreferrer">Abrir enlace</a>')
                 : '';
             return '' +
                 '<div class="adminMessageItem' + (m.IsRead ? '' : ' isUnread') + '">' +

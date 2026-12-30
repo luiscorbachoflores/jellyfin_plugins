@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 
 namespace Jellyfin.Plugin.AdminMessages.Api;
 
@@ -24,6 +25,13 @@ public static class LinkPolicy
         var trimmed = (raw ?? string.Empty).Trim();
         if (trimmed.Length == 0)
         {
+            return true;
+        }
+
+        // La ficha de un título dentro de Jellyfin, sin saber con qué dirección entra cada persona.
+        if (Regex.IsMatch(trimmed, @"\A#/details\?id=[0-9a-f]{32}\z"))
+        {
+            link = trimmed;
             return true;
         }
 

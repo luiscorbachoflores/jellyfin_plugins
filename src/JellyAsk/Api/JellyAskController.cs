@@ -31,12 +31,15 @@ public class JellyAskController : ControllerBase
     private readonly IActivityManager _activityManager;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<JellyAskController> _logger;
+    private readonly RequestStore _store;
 
     public JellyAskController(
         IActivityManager activityManager,
         IHttpClientFactory httpClientFactory,
-        ILogger<JellyAskController> logger)
+        ILogger<JellyAskController> logger,
+        RequestStore store)
     {
+        _store = store;
         _activityManager = activityManager;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
@@ -95,6 +98,16 @@ public class JellyAskController : ControllerBase
             Overview = text,
             LogSeverity = LogLevel.Information,
         };
+
+        // La lista de Solicitudes; si el disco falla, la petición queda igualmente en el registro.
+        try
+        {
+            _store.Add(userId.ToString("N"), text, DateTime.UtcNow);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            _logger.LogWarning(ex, "JellyAsk: no se pudo guardar la solicitud.");
+        }
 
         await _activityManager.CreateAsync(entry).ConfigureAwait(false);
 

@@ -33,6 +33,15 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
                 Name = Name,
                 EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.configPage.html", GetType().Namespace),
             },
+            new PluginPageInfo
+            {
+                Name = "JellyAskRequests",
+                DisplayName = "Solicitudes",
+                EnableInMainMenu = true,
+                MenuSection = "server",
+                MenuIcon = "movie_filter",
+                EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.requestsPage.html", GetType().Namespace),
+            },
         };
     }
 }

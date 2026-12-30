@@ -1,5 +1,6 @@
 using System.IO;
 using Jellyfin.Plugin.AdminMessages.Db;
+using Jellyfin.Plugin.AdminMessages.Events;
 using Jellyfin.Plugin.AdminMessages.Web;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller;
@@ -23,5 +24,6 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         });
 
         serviceCollection.AddSingleton<IStartupFilter, AdminMessagesStartupFilter>();
+        serviceCollection.AddHostedService<FulfilledRequestWatcher>();
     }
 }
