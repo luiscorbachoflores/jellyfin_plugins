@@ -2,18 +2,18 @@
 // Capturas para el README con los datos de demostracion anonimos (usuarios ficticios marta, pablo y carmen).
 // Uso: NODE_PATH=<carpeta con playwright>/node_modules BLOG_SHOTS=<salida> node tests/blog-js/readme-shots.js
 const { chromium } = require('playwright');
-const { BASE, SHOTS, api, login, uiLogin } = require('./lib');
+const { PASS, BASE, SHOTS, api, login, uiLogin } = require('./lib');
 
 (async () => {
     const browser = await chromium.launch();
-    const marta = await login('marta', 'marta');
+    const marta = await login('marta', PASS);
     const drafts = await api('GET', '/Blog/Posts?view=drafts', { token: marta.token });
     const draftId = drafts.body.Posts[0].Id;
     const pub = await api('GET', '/Blog/Posts', { token: marta.token });
     const postId = pub.body.Posts.find((p) => /maratón/.test(p.Title)).Id;
 
     const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
-    await uiLogin(page, 'marta', 'marta');
+    await uiLogin(page, 'marta', PASS);
 
     async function shot(hash, selector, name, opts = {}) {
         await page.goto(BASE + '/web/' + hash);
@@ -37,7 +37,7 @@ const { BASE, SHOTS, api, login, uiLogin } = require('./lib');
 
     // panel de administracion
     const adm = await browser.newPage({ viewport: { width: 1280, height: 860 } });
-    await uiLogin(adm, 'admin', 'admin');
+    await uiLogin(adm, 'admin', PASS);
     await adm.goto(BASE + '/web/#/dashboard/plugins');
     await adm.waitForTimeout(12000);
     await adm.screenshot({ path: SHOTS + '/panel-plugins.png' });

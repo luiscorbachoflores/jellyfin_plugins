@@ -46,4 +46,7 @@ async function uiLogin(page, user, pw) {
     return login(user, pw);
 }
 
-module.exports = { BASE, SHOTS, api, login, movies, uiLogin };
+const PASS = process.env.E2E_PASSWORD; // contraseña de los usuarios de prueba
+if (!PASS) { throw new Error('Define E2E_PASSWORD'); }
+
+module.exports = { PASS, BASE, SHOTS, api, login, movies, uiLogin };

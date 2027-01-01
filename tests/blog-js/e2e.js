@@ -7,7 +7,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const { chromium } = require('playwright');
-const { BASE, SHOTS, api, login, movies, uiLogin } = require('./lib');
+const { PASS, BASE, SHOTS, api, login, movies, uiLogin } = require('./lib');
 
 let failures = 0;
 function ok(name, cond, extra) {
@@ -18,7 +18,7 @@ function ok(name, cond, extra) {
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAMAAAADCAIAAADZSiLoAAAAF0lEQVR4nGP8z8Dwn4GBgYGJAQoAHhgCAh6X4CYAAAAASUVORK5CYII=', 'base64');
 
 (async () => {
-    let admin = await login('admin', 'admin');
+    let admin = await login('admin', PASS);
     let tito;
     const mv = await movies(admin.token);
     const parasite = Object.values(mv).find((m) => /Par[aá]sit/.test(m.Name));
@@ -30,7 +30,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAMAAAADCAIAAADZSiLoAAAAF0lEQVR
     const ctx = await b.newContext({ viewport: { width: 1366, height: 900 } });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => { failures++; console.log('  FAIL pageerror ' + e.message); });
-    tito = await uiLogin(page, 'tito', 'tito'); // ojo: otro login con el mismo dispositivo invalidaria este token
+    tito = await uiLogin(page, 'tito', PASS); // ojo: otro login con el mismo dispositivo invalidaria este token
 
     // limpieza: la prueba parte de un blog sin entradas de ejecuciones anteriores
     for (const v of ['drafts', 'private', '']) {
@@ -124,7 +124,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAMAAAADCAIAAADZSiLoAAAAF0lEQVR
     // el admin ve la privada de tito en su pestaña aparte, con aviso
     const actx = await b.newContext({ viewport: { width: 1366, height: 900 } });
     const apage = await actx.newPage();
-    admin = await uiLogin(apage, 'admin', 'admin'); // el login invalida el token anterior del mismo dispositivo
+    admin = await uiLogin(apage, 'admin', PASS); // el login invalida el token anterior del mismo dispositivo
     await apage.goto(BASE + '/web/#/blog');
     await apage.waitForSelector('.blogTabs');
     await apage.waitForTimeout(1500);

@@ -53,10 +53,10 @@ def call(method, path, body=None, token=None):
         return json.loads(text) if text.strip() else None
 
 
-auth = call("POST", "/Users/AuthenticateByName", {"Username": "admin", "Pw": "admin-test"})
+auth = call("POST", "/Users/AuthenticateByName", {"Username": "admin", "Pw": os.environ["E2E_PASSWORD"]})
 for name in ("zoe", "bruno"):
     try:
-        call("POST", "/Users/New", {"Name": name, "Password": "x-test"}, auth["AccessToken"])
+        call("POST", "/Users/New", {"Name": name, "Password": os.environ["E2E_PASSWORD"]}, auth["AccessToken"])
     except urllib.error.HTTPError:
         pass  # ya existe
 stored = {"Servers": [{"Id": auth["ServerId"], "ManualAddress": BASE, "LastConnectionMode": 2,

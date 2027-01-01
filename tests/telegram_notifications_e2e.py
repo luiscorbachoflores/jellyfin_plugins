@@ -22,6 +22,8 @@ import urllib.parse
 import urllib.request
 import zipfile
 
+PW = os.environ["E2E_PASSWORD"]  # contraseña de los usuarios de prueba
+
 WORK, DLL = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 NAME, PORT, FAKE = "telegram-notifications-e2e", 8197, 8198
 BASE = f"http://127.0.0.1:{PORT}"
@@ -151,10 +153,10 @@ def run_checks():
     wait("asistente", lambda: call("POST", "/Startup/Configuration", {"UICulture": "es", "MetadataCountryCode": "ES",
                                                                      "PreferredMetadataLanguage": "es"})[0] < 300)
     call("GET", "/Startup/User")
-    call("POST", "/Startup/User", {"Name": "admin", "Password": "admin-test"})
+    call("POST", "/Startup/User", {"Name": "admin", "Password": PW})
     call("POST", "/Startup/RemoteAccess", {"EnableRemoteAccess": True, "EnableAutomaticPortMapping": False})
     call("POST", "/Startup/Complete")
-    status, auth = call("POST", "/Users/AuthenticateByName", {"Username": "admin", "Pw": "admin-test"})
+    status, auth = call("POST", "/Users/AuthenticateByName", {"Username": "admin", "Pw": PW})
     assert status == 200, auth
     token = auth["AccessToken"]
 
@@ -197,9 +199,9 @@ def run_checks():
     wait("api tras reiniciar", lambda: call("GET", "/Users", token=token)[0] == 200, 60)
     assert call("GET", "/TelegramNotifications/Events")[0] == 401, "la API tiene que exigir sesión"
 
-    call("POST", "/Users/New", {"Name": "ana", "Password": "ana-test"}, token)
+    call("POST", "/Users/New", {"Name": "ana", "Password": PW}, token)
     call("POST", "/Users/AuthenticateByName", {"Username": "ana", "Pw": "mala"})
-    call("POST", "/Users/AuthenticateByName", {"Username": "ana", "Pw": "ana-test"})
+    call("POST", "/Users/AuthenticateByName", {"Username": "ana", "Pw": PW})
 
     docker("exec", NAME, "mkdir", "-p", "/media/Movies/Prueba (2020)")
     docker("exec", NAME, "/usr/lib/jellyfin-ffmpeg/ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i",
@@ -258,7 +260,7 @@ def run_checks():
     call("POST", "/Library/VirtualFolders?" + q, {"LibraryOptions": {}}, token)
 
     ana = next(u["Id"] for u in call("GET", "/Users", token=token)[1] if u["Name"] == "ana")
-    print("contraseña", call("POST", f"/Users/Password?userId={ana}", {"NewPw": "otra-test"}, token)[0])
+    print("contraseña", call("POST", f"/Users/Password?userId={ana}", {"NewPw": PW + "-2"}, token)[0])
     print("borrar usuario", call("DELETE", f"/Users/{ana}", token=token)[0])
 
     call("POST", "/Repositories", [{"Name": "e2e", "Url": REPO, "Enabled": True}], token)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Probe the 12.x web client styling surface: CSS custom properties, theme stylesheets, computed styles of native components."""
-import json, sys
+import json, os, sys
 from playwright.sync_api import sync_playwright
 from jfe2e import Instance
 import browser
@@ -35,7 +35,7 @@ JS_COMP = """() => {
 def main():
     inst = Instance(sys.argv[1], int(sys.argv[2]))
     with sync_playwright() as pw:
-        s = browser.Session(pw, inst, 'desktop', user=sys.argv[3] if len(sys.argv) > 3 else 'ana', password=sys.argv[4] if len(sys.argv) > 4 else 'ana-test').login()
+        s = browser.Session(pw, inst, 'desktop', user=sys.argv[3] if len(sys.argv) > 3 else 'ana', password=sys.argv[4] if len(sys.argv) > 4 else os.environ['E2E_PASSWORD']).login()
         s.nav('#/home', 2000)
         print('LINKS', json.dumps(s.js(JS_LINKS)))
         v = s.js(JS_VARS)

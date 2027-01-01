@@ -14,8 +14,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-ADMIN, ADMIN_PW = 'jfadmin', 'jfadmin-test'
-USER, USER_PW = 'ana', 'ana-test'
+ADMIN, ADMIN_PW = 'jfadmin', os.environ['E2E_PASSWORD']
+USER, USER_PW = 'ana', os.environ['E2E_PASSWORD']
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 # name (folder in src/), plugin display name, GUID (never change), assembly

@@ -2,7 +2,7 @@
 // Prueba de extremo a extremo del Diario y de la pantalla de Mi lista contra la instancia de pruebas.
 // Uso: NODE_PATH=<carpeta con playwright>/node_modules node tests/blog-js/diary-e2e.js
 const { chromium } = require('playwright');
-const { BASE, SHOTS, api, login, uiLogin } = require('./lib');
+const { PASS, BASE, SHOTS, api, login, uiLogin } = require('./lib');
 
 let failures = 0;
 function check(name, ok, extra) {
@@ -11,8 +11,8 @@ function check(name, ok, extra) {
 }
 
 (async () => {
-    const tito = await login('tito', 'tito');
-    const admin = await login('admin', 'admin');
+    const tito = await login('tito', PASS);
+    const admin = await login('admin', PASS);
 
     // --- API
     let r = await api('GET', '/Diary/Entries', { token: tito.token });
@@ -81,7 +81,7 @@ function check(name, ok, extra) {
     // --- interfaz
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    await uiLogin(page, 'tito', 'tito');
+    await uiLogin(page, 'tito', PASS);
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
 

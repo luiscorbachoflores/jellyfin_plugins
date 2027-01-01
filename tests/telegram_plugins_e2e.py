@@ -22,6 +22,8 @@ sys.argv[2] = "-"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import telegram_notifications_e2e as t  # noqa: E402
 
+PW = os.environ["E2E_PASSWORD"]  # contraseña de los usuarios de prueba
+
 t.NAME, t.PORT, t.FAKE = "telegram-plugins-e2e", 8297, 8298
 t.BASE = f"http://127.0.0.1:{t.PORT}"
 PLUGINS = f"{WORK}/config/plugins"
@@ -62,7 +64,7 @@ def errors(since):
 
 
 def login(name):
-    return t.call("POST", "/Users/AuthenticateByName", {"Username": name, "Pw": name + "-test"})[1]
+    return t.call("POST", "/Users/AuthenticateByName", {"Username": name, "Pw": PW})[1]
 
 
 def got(text, seconds=20):
@@ -85,11 +87,11 @@ def run():
     t.wait("asistente", lambda: t.call("POST", "/Startup/Configuration", {"UICulture": "es", "MetadataCountryCode": "ES",
                                                                          "PreferredMetadataLanguage": "es"})[0] < 300)
     t.call("GET", "/Startup/User")
-    t.call("POST", "/Startup/User", {"Name": "admin", "Password": "admin-test"})
+    t.call("POST", "/Startup/User", {"Name": "admin", "Password": PW})
     t.call("POST", "/Startup/Complete")
     auth = login("admin")
     admin = auth["AccessToken"]
-    t.call("POST", "/Users/New", {"Name": "ana", "Password": "ana-test"}, admin)
+    t.call("POST", "/Users/New", {"Name": "ana", "Password": PW}, admin)
     ana = login("ana")["AccessToken"]
 
     found = {p["Name"]: p for p in t.call("GET", "/Plugins", token=admin)[1]}

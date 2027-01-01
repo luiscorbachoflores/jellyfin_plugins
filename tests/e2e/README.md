@@ -3,7 +3,7 @@
 Crea una instancia **desechable** de Jellyfin 12.2 en Docker, instala los plugins, siembra medios y usuarios de prueba,
 ejecuta pruebas de API y de navegador (Playwright, escritorio y móvil) y la borra. No toca ningún servidor real:
 solo habla con el contenedor que crea (`localhost:<puerto>`), con usuarios y contraseñas de prueba fijos
-(`jfadmin`/`jfadmin-test`, `ana`/`ana-test`) y tokens falsos.
+(`jfadmin` y `ana`, con la contraseña de `E2E_PASSWORD`) y tokens falsos.
 
 ## Requisitos
 

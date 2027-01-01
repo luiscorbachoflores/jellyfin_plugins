@@ -1,7 +1,7 @@
 'use strict';
 // Depuracion rapida: abre una ruta como un usuario y vuelca consola, errores y el contenido de la raiz.
 const { chromium } = require('playwright');
-const { BASE, uiLogin } = require('./lib');
+const { PASS, BASE, uiLogin } = require('./lib');
 (async () => {
     const hash = process.argv[2] || '#/diary';
     const user = process.argv[3] || 'tito';
@@ -10,7 +10,7 @@ const { BASE, uiLogin } = require('./lib');
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     page.on('console', (m) => console.log('console', m.type(), m.text().slice(0, 200)));
     page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
-    await uiLogin(page, user, user);
+    await uiLogin(page, user, PASS);
     await page.goto(BASE + '/web/' + hash);
     await page.waitForTimeout(15000);
     console.log('hash', await page.evaluate(() => location.hash));

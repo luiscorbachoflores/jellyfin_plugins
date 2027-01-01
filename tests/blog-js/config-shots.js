@@ -2,13 +2,13 @@
 // Capturas del panel de plugins y de la configuracion del Blog (instancia de pruebas).
 // Uso: NODE_PATH=<carpeta con playwright>/node_modules node tests/blog-js/config-shots.js
 const { chromium } = require('playwright');
-const { BASE, SHOTS, uiLogin, api, login } = require('./lib');
+const { PASS, BASE, SHOTS, uiLogin, api, login } = require('./lib');
 
 (async () => {
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    await uiLogin(page, 'admin', 'admin');
-    const { token } = await login('admin', 'admin');
+    await uiLogin(page, 'admin', PASS);
+    const { token } = await login('admin', PASS);
     const id = '1660e20b-ec3d-4424-91b0-4253e12de3c2';
     const img = await api('GET', `/Plugins/${id}/1.1.0.0/Image`, { token });
     console.log('imagen del plugin HTTP', img.status);

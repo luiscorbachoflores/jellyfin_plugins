@@ -59,8 +59,8 @@ def plugin_state(inst, tok, key):
 def test_jellyask(inst, pw, shots, ctx):
     P = 'JellyAsk'
     # fresh user per run: the flood limit is per user and lives in memory
-    inst.call('POST', '/Users/New', {'Name': 'ask' + RUN, 'Password': 'ask-test'}, token=ctx['admin_tok'])
-    tok, uid = inst.login('ask' + RUN, 'ask-test', 'ask')
+    inst.call('POST', '/Users/New', {'Name': 'ask' + RUN, 'Password': USER_PW}, token=ctx['admin_tok'])
+    tok, uid = inst.login('ask' + RUN, USER_PW, 'ask')
     # API
     st, _ = inst.call('POST', '/JellyAsk/Request', {'Text': 'x'})
     chk(P, 'POST anonimo -> 401', st == 401, st)
@@ -74,7 +74,7 @@ def test_jellyask(inst, pw, shots, ctx):
     chk(P, 'cuerpo vacio -> 400 (no 500)', st in (400, 415), st)
     # UI
     for prof in ('desktop', 'mobile'):
-        s = browser.Session(pw, inst, prof, user='ask' + RUN, password='ask-test', shots=shots, tag='jellyask').login()
+        s = browser.Session(pw, inst, prof, user='ask' + RUN, password=USER_PW, shots=shots, tag='jellyask').login()
         try:
             fab = '.jellyAskFab'
             chk(P, 'FAB visible en inicio (%s)' % prof, s.visible(fab))
@@ -171,8 +171,8 @@ def test_reviews(inst, pw, shots, ctx):
     st, _ = inst.call('POST', '/Reviews/' + '0' * 31 + '1', {'Rating': 3, 'Comment': 'x'}, token=tok)
     chk(P, 'itemId GUID inexistente -> 404', st == 404, st)
     # other user cannot edit/delete
-    inst.call('POST', '/Users/New', {'Name': 'bea' + RUN, 'Password': 'bea-test'}, token=ctx['admin_tok'])
-    btok, _ = inst.login('bea' + RUN, 'bea-test', 'bea')
+    inst.call('POST', '/Users/New', {'Name': 'bea' + RUN, 'Password': USER_PW}, token=ctx['admin_tok'])
+    btok, _ = inst.login('bea' + RUN, USER_PW, 'bea')
     st, _ = inst.call('DELETE', '/Reviews/%s/%s' % (m1, rid), token=btok)
     chk(P, 'otro usuario no puede borrar -> 403', st == 403, st)
     st, _ = inst.call('PUT', '/Reviews/%s/%s' % (m1, rid), {'Rating': 1, 'Comment': 'hack'}, token=btok)
@@ -193,9 +193,9 @@ def test_reviews(inst, pw, shots, ctx):
     # concurrency: 30 different users posting at once
     from concurrent.futures import ThreadPoolExecutor
     for i in range(30):
-        inst.call('POST', '/Users/New', {'Name': 'u%02d' % i, 'Password': 'pw-%02d' % i}, token=ctx['admin_tok'])
+        inst.call('POST', '/Users/New', {'Name': 'u%02d' % i, 'Password': USER_PW}, token=ctx['admin_tok'])
     def post(i):
-        t, _ = inst.login('u%02d' % i, 'pw-%02d' % i, 'c%d' % i)
+        t, _ = inst.login('u%02d' % i, USER_PW, 'c%d' % i)
         return inst.call('POST', '/Reviews/' + it['m3'][0], {'Rating': 3.5, 'Comment': 'concurrente %d' % i}, token=t, dev='c%d' % i)[0]
     with ThreadPoolExecutor(30) as ex:
         codes = list(ex.map(post, range(30)))
@@ -347,7 +347,7 @@ def test_theming(inst, pw, shots, ctx):
     inst.call('POST', '/System/Configuration/branding', dict(br, CustomCss=css), token=atok)
     try:
         for prof in ('desktop', 'mobile'):
-            s = browser.Session(pw, inst, prof, user='ask' + RUN, password='ask-test', shots=shots, tag='tema').login()
+            s = browser.Session(pw, inst, prof, user='ask' + RUN, password=USER_PW, shots=shots, tag='tema').login()
             try:
                 s.click('.jellyAskFab')
                 s.settle(500)

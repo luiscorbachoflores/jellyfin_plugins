@@ -1,7 +1,7 @@
 'use strict';
 // Prueba de borrar una entrada desde la interfaz: confirmacion en linea, error simulado del servidor y borrado real.
 const { chromium } = require('playwright');
-const { BASE, SHOTS, api, login, uiLogin } = require('./lib');
+const { PASS, BASE, SHOTS, api, login, uiLogin } = require('./lib');
 let fails = 0;
 function check(n, ok, x) { console.log((ok ? 'OK   ' : 'FALLA') + ' ' + n + (ok ? '' : '  ' + (x || ''))); if (!ok) { fails++; } }
 (async () => {
@@ -9,8 +9,8 @@ function check(n, ok, x) { console.log((ok ? 'OK   ' : 'FALLA') + ' ' + n + (ok 
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
-    await uiLogin(page, user, user);
-    const t = await login(user, user);
+    await uiLogin(page, user, PASS);
+    const t = await login(user, PASS);
     const total0 = (await api('GET', '/Diary/Entries', { token: t.token })).body.Total;
     await page.goto(BASE + '/web/#/diary');
     await page.waitForSelector('[data-diary-root] .dRow .dStars', { timeout: 90000 });
@@ -41,7 +41,7 @@ function check(n, ok, x) { console.log((ok ? 'OK   ' : 'FALLA') + ' ' + n + (ok 
     await page.getByRole('button', { name: 'Sí, borrar' }).click();
     await page.waitForTimeout(3500);
     const rows1 = (await page.$$('[data-diary-root] .dRow')).length;
-    const total1 = (await api('GET', '/Diary/Entries', { token: (await login(user, user)).token })).body.Total;
+    const total1 = (await api('GET', '/Diary/Entries', { token: (await login(user, PASS)).token })).body.Total;
     check('la fila desaparece', rows1 === rows0 - 1, rows0 + ' -> ' + rows1);
     check('y la entrada se borra en el servidor', total1 === total0 - 1, total0 + ' -> ' + total1);
     await browser.close();
